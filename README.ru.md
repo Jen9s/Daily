@@ -9,9 +9,9 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/OWNER/REPO/releases/latest/download/Daily.apk"><b>⬇️ Скачать для Android (APK)</b></a>
+  <a href="https://github.com/Jen9s/Daily/releases/latest/download/Daily.apk"><b>⬇️ Скачать для Android (APK)</b></a>
   &nbsp;·&nbsp;
-  <a href="https://github.com/OWNER/REPO/releases">Все версии</a>
+  <a href="https://github.com/Jen9s/Daily/releases">Все версии</a>
   &nbsp;·&nbsp;
   <a href="README.md">English</a>
 </p>
@@ -39,7 +39,7 @@
 
 ### Android (телефон или планшет, Android 7.0+)
 
-1. На телефоне откройте **[Daily.apk](https://github.com/OWNER/REPO/releases/latest/download/Daily.apk)** (или зайдите в [Releases](https://github.com/OWNER/REPO/releases) и нажмите **Daily.apk** в разделе *Assets*).
+1. На телефоне откройте **[Daily.apk](https://github.com/Jen9s/Daily/releases/latest/download/Daily.apk)** (или зайдите в [Releases](https://github.com/Jen9s/Daily/releases) и нажмите **Daily.apk** в разделе *Assets*).
 2. Когда файл скачается, нажмите на него.
 3. Android попросит разрешить установку из этого источника (браузер или «Файлы») — нажмите **Настройки → Разрешить из этого источника** и вернитесь назад.
 4. Нажмите **Установить**, затем **Открыть**.
@@ -50,7 +50,7 @@
 >
 > **«Приложение не установлено» при обновлении?** Сначала удалите старую версию (данные приложения на этом телефоне будут удалены).
 
-Чтобы обновить приложение, скачайте новый `Daily.apk` из [Releases](https://github.com/OWNER/REPO/releases) и установите поверх старого — данные сохранятся.
+Чтобы обновить приложение, скачайте новый `Daily.apk` из [Releases](https://github.com/Jen9s/Daily/releases) и установите поверх старого — данные сохранятся.
 
 ### iPhone / iPad
 
@@ -63,8 +63,8 @@
 Нужны: [Flutter](https://docs.flutter.dev/get-started/install) 3.50+ (stable), Android SDK с API 37, Java 17+.
 
 ```bash
-git clone https://github.com/OWNER/REPO.git
-cd REPO
+git clone https://github.com/Jen9s/Daily.git
+cd Daily
 flutter pub get
 flutter gen-l10n
 flutter run                      # на подключённом телефоне или эмуляторе

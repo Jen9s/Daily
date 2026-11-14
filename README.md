@@ -9,9 +9,9 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/OWNER/REPO/releases/latest/download/Daily.apk"><b>⬇️ Download for Android (APK)</b></a>
+  <a href="https://github.com/Jen9s/Daily/releases/latest/download/Daily.apk"><b>⬇️ Download for Android (APK)</b></a>
   &nbsp;·&nbsp;
-  <a href="https://github.com/OWNER/REPO/releases">All releases</a>
+  <a href="https://github.com/Jen9s/Daily/releases">All releases</a>
   &nbsp;·&nbsp;
   <a href="README.ru.md">Русская версия</a>
 </p>
@@ -46,7 +46,7 @@
 
 ### Android (phone or tablet, Android 7.0+)
 
-1. On your phone, open **[Daily.apk](https://github.com/OWNER/REPO/releases/latest/download/Daily.apk)** (or go to [Releases](https://github.com/OWNER/REPO/releases) and tap **Daily.apk** under *Assets*).
+1. On your phone, open **[Daily.apk](https://github.com/Jen9s/Daily/releases/latest/download/Daily.apk)** (or go to [Releases](https://github.com/Jen9s/Daily/releases) and tap **Daily.apk** under *Assets*).
 2. When the download finishes, tap the file to open it.
 3. Android will ask to allow installing apps from this source (your browser or Files app) — tap **Settings → Allow from this source**, then go back.
 4. Tap **Install**, then **Open**.
@@ -57,7 +57,7 @@
 >
 > **"App not installed" when updating?** Uninstall the old version first (this deletes the app's data on that phone).
 
-To update, download the newest `Daily.apk` from [Releases](https://github.com/OWNER/REPO/releases) and install it over the old one — your data is kept.
+To update, download the newest `Daily.apk` from [Releases](https://github.com/Jen9s/Daily/releases) and install it over the old one — your data is kept.
 
 ### iPhone / iPad
 
@@ -70,8 +70,8 @@ If you have a Mac with Xcode, you can build and run it on your own iPhone from s
 Requirements: [Flutter](https://docs.flutter.dev/get-started/install) 3.50+ (stable), Android SDK with API 37, Java 17+.
 
 ```bash
-git clone https://github.com/OWNER/REPO.git
-cd REPO
+git clone https://github.com/Jen9s/Daily.git
+cd Daily
 flutter pub get
 flutter gen-l10n
 flutter run                      # on a connected phone or emulator
