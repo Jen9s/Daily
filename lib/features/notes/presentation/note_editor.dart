@@ -49,6 +49,7 @@ List<Note> filterNotes(List<Note> notes, String query) {
 Future<void> showNoteEditor(BuildContext context, {Note? note}) {
   return showModalBottomSheet<void>(
     context: context,
+    useRootNavigator: true, // above the shell's note button and tab bar
     isScrollControlled: true,
     useSafeArea: true,
     enableDrag: false,

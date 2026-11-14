@@ -1,3 +1,4 @@
+import 'package:flutter/rendering.dart' show ScrollDirection;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -9,13 +10,34 @@ import 'daily_logo.dart';
 
 /// Scaffold shared by all tabs: logo header with language toggle, bottom navigation,
 /// and the quick-note button that is available on every screen.
-class AppShell extends ConsumerWidget {
+class AppShell extends ConsumerStatefulWidget {
   const AppShell({super.key, required this.shell});
 
   final StatefulNavigationShell shell;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<AppShell> createState() => _AppShellState();
+}
+
+class _AppShellState extends ConsumerState<AppShell> {
+  /// The note button slides away while scrolling down (so it doesn't cover list
+  /// content such as "Edit" buttons) and comes back when scrolling up.
+  bool _fabVisible = true;
+
+  bool _onScroll(UserScrollNotification n) {
+    if (n.metrics.axis != Axis.vertical) return false;
+    final show = switch (n.direction) {
+      ScrollDirection.reverse => false, // finger moves up = content scrolls down
+      ScrollDirection.forward => true,
+      ScrollDirection.idle => n.metrics.extentAfter < 1 ? true : _fabVisible, // reached the end: show again
+    };
+    if (show != _fabVisible) setState(() => _fabVisible = show);
+    return false;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final shell = widget.shell;
     final l = AppLocalizations.of(context);
     final current = Localizations.localeOf(context);
     final scheme = Theme.of(context).colorScheme;
@@ -43,16 +65,31 @@ class AppShell extends ConsumerWidget {
           ),
         ],
       ),
-      body: shell,
-      floatingActionButton: FloatingActionButton.extended(
-        heroTag: 'quick-note',
-        onPressed: () => showQuickNoteSheet(context),
-        icon: const Icon(Icons.edit_note_rounded),
-        label: Text(l.fabNote.replaceFirst('+', '').trim()),
+      body: NotificationListener<UserScrollNotification>(onNotification: _onScroll, child: shell),
+      floatingActionButton: AnimatedSlide(
+        offset: _fabVisible ? Offset.zero : const Offset(0, 2),
+        duration: const Duration(milliseconds: 220),
+        curve: Curves.easeOut,
+        child: AnimatedOpacity(
+          opacity: _fabVisible ? 1 : 0,
+          duration: const Duration(milliseconds: 180),
+          child: IgnorePointer(
+            ignoring: !_fabVisible,
+            child: FloatingActionButton.extended(
+              heroTag: 'quick-note',
+              onPressed: () => showQuickNoteSheet(context),
+              icon: const Icon(Icons.edit_note_rounded),
+              label: Text(l.fabNote.replaceFirst('+', '').trim()),
+            ),
+          ),
+        ),
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: shell.currentIndex,
-        onDestinationSelected: (i) => shell.goBranch(i, initialLocation: i == shell.currentIndex),
+        onDestinationSelected: (i) {
+          setState(() => _fabVisible = true); // always available on a fresh tab
+          shell.goBranch(i, initialLocation: i == shell.currentIndex);
+        },
         destinations: [
           NavigationDestination(icon: const Icon(Icons.wb_sunny_outlined), selectedIcon: const Icon(Icons.wb_sunny_rounded), label: l.navToday),
           NavigationDestination(icon: const Icon(Icons.calendar_month_outlined), selectedIcon: const Icon(Icons.calendar_month_rounded), label: l.navCalendar),

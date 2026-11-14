@@ -160,6 +160,7 @@ Future<bool> confirmDiscard(BuildContext context) async {
 Future<T?> showFormSheet<T>(BuildContext context, WidgetBuilder builder) {
   return showModalBottomSheet<T>(
     context: context,
+    useRootNavigator: true, // above the shell's note button and tab bar
     isScrollControlled: true,
     useSafeArea: true,
     builder: (c) => Padding(

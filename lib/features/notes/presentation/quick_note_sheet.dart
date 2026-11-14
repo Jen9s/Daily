@@ -14,6 +14,7 @@ const _autosaveDelay = Duration(milliseconds: 400);
 Future<void> showQuickNoteSheet(BuildContext context) async {
   await showModalBottomSheet<void>(
     context: context,
+    useRootNavigator: true, // above the shell's note button and tab bar
     isScrollControlled: true,
     useSafeArea: true,
     builder: (c) => Padding(
