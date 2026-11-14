@@ -46,7 +46,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get calToday => 'Today';
 
   @override
-  String get cityDefault => 'Moscow';
+  String get cityDefault => 'Los Angeles';
 
   @override
   String get commonAdd => 'Add';

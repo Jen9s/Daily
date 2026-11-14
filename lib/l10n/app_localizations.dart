@@ -173,7 +173,7 @@ abstract class AppLocalizations {
   /// No description provided for @cityDefault.
   ///
   /// In en, this message translates to:
-  /// **'Moscow'**
+  /// **'Los Angeles'**
   String get cityDefault;
 
   /// No description provided for @commonAdd.

@@ -11,7 +11,7 @@ import '../domain/weather_data.dart';
 import '../domain/weather_repository.dart';
 
 /// Port of prototype/js/weather.js (location, Open-Meteo fetch, 30-minute cache).
-/// Location via geolocator; falls back to Moscow with isFallback=true.
+/// Location via geolocator; falls back to Los Angeles with isFallback=true.
 class OpenMeteoWeatherRepository implements WeatherRepository {
   OpenMeteoWeatherRepository(
     this._db, {
@@ -21,8 +21,8 @@ class OpenMeteoWeatherRepository implements WeatherRepository {
        _locate = locate ?? _defaultLocate;
 
   static const String _forecastUrl = 'https://api.open-meteo.com/v1/forecast';
-  static const double _fallbackLat = 55.75;
-  static const double _fallbackLon = 37.62;
+  static const double _fallbackLat = 34.05; // Los Angeles
+  static const double _fallbackLon = -118.24;
   static const Duration _locationTimeout = Duration(seconds: 8);
   static const Duration _requestTimeout = Duration(seconds: 10);
 

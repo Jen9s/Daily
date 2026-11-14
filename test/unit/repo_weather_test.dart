@@ -206,8 +206,8 @@ void main() {
     final r = await repo.get();
     expect(r.isFallback, isTrue);
     expect(r.data, isNotNull);
-    expect(adapter.urls.single, contains('latitude=55.75'));
-    expect(adapter.urls.single, contains('longitude=37.62'));
+    expect(adapter.urls.single, contains('latitude=34.05'));
+    expect(adapter.urls.single, contains('longitude=-118.24'));
   });
 
   test('location provider throwing falls back instead of failing', () async {

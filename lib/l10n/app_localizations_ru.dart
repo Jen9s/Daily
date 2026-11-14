@@ -46,7 +46,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get calToday => 'Сегодня';
 
   @override
-  String get cityDefault => 'Москва';
+  String get cityDefault => 'Лос-Анджелес';
 
   @override
   String get commonAdd => 'Добавить';
