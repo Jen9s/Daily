@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Daily tests</title>
+  <style>
+    body { font-family: Consolas, Menlo, monospace; font-size: 13px; margin: 16px; color: #111; background: #fff; }
+    h1 { font: 600 18px system-ui, sans-serif; margin: 0 0 8px; }
+    #summary { font: 600 15px system-ui, sans-serif; margin: 0 0 8px; }
+    pre { white-space: pre-wrap; word-break: break-word; margin: 0; }
+  </style>
+  <!-- Storage guard. Runs before any app script so store.js sees empty storage and
+       the user's real data is never touched. The real values are kept in
+       window.__dailyBackup and in sessionStorage (for an interrupted run) and are
+       put back by tests.js when the run ends. -->
+  <script>
+    window.__loadErrors = [];
+    window.addEventListener('error', function (e) {
+      var src = e.target && e.target.src;
+      window.__loadErrors.push(src ? 'failed to load ' + src : String(e.message) + ' (' + e.filename + ':' + e.lineno + ')');
+    }, true);
+    (function () {
+      var BK = 'daily.tests.backup';
+      try {
+        var ls = window.localStorage;
+        var ss = window.sessionStorage;
+        var leftover = ss.getItem(BK);
+        if (leftover !== null) {
+          // A previous run was interrupted: put the real data back first.
+          var old = JSON.parse(leftover);
+          if (old.v1 === null) ls.removeItem('daily.v1'); else ls.setItem('daily.v1', old.v1);
+          if (old.lang === null) ls.removeItem('daily.lang'); else ls.setItem('daily.lang', old.lang);
+        }
+        var v1 = ls.getItem('daily.v1');
+        var lang = ls.getItem('daily.lang');
+        ss.setItem(BK, JSON.stringify({ v1: v1, lang: lang }));
+        window.__dailyBackup = { v1: v1, lang: lang };
+        ls.removeItem('daily.v1');
+      } catch (e) {
+        window.__dailyBackupError = String(e);
+      }
+    })();
+  </script>
+</head>
+<body>
+  <h1>Daily web prototype: tests</h1>
+  <div id="summary">Running...</div>
+  <pre id="results">Running...</pre>
+
+  <!-- App modules under test (app.js is intentionally NOT loaded). -->
+  <script src="../js/i18n.js"></script>
+  <script src="../js/logic.js"></script>
+  <script src="../js/store.js"></script>
+  <script src="../js/weather.js"></script>
+  <script src="tests.js"></script>
+</body>
+</html>

@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Daily</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&display=swap">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="app">
+    <header class="app-header">
+      <h1 class="app-title" data-i18n="app.title">Daily</h1>
+      <button type="button" id="lang-toggle" class="lang-toggle" data-action="toggle-lang" data-i18n-aria-label="lang.toggle">EN</button>
+    </header>
+
+    <main id="view" class="view" aria-live="polite"></main>
+
+    <div class="fab-wrap">
+      <button type="button" id="fab-note" class="fab" data-action="quick-note" data-i18n="fab.note">+ note</button>
+    </div>
+
+    <nav class="bottom-nav" data-i18n-aria-label="nav.main" aria-label="Main navigation">
+      <button type="button" class="nav-btn" data-route="today">
+        <span class="nav-icon" aria-hidden="true">☀️</span>
+        <span class="nav-label" data-i18n="nav.today">Today</span>
+      </button>
+      <button type="button" class="nav-btn" data-route="calendar">
+        <span class="nav-icon" aria-hidden="true">📅</span>
+        <span class="nav-label" data-i18n="nav.calendar">Calendar</span>
+      </button>
+      <button type="button" class="nav-btn" data-route="habits">
+        <span class="nav-icon" aria-hidden="true">✅</span>
+        <span class="nav-label" data-i18n="nav.habits">Habits</span>
+      </button>
+      <button type="button" class="nav-btn" data-route="goals">
+        <span class="nav-icon" aria-hidden="true">🎯</span>
+        <span class="nav-label" data-i18n="nav.goals">Goals</span>
+      </button>
+      <button type="button" class="nav-btn" data-route="notes">
+        <span class="nav-icon" aria-hidden="true">📝</span>
+        <span class="nav-label" data-i18n="nav.notes">Notes</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Quick note: bottom sheet, autosaves -->
+  <dialog id="quick-dialog" class="sheet">
+    <div class="dialog-body">
+      <div class="dialog-head">
+        <h2 class="dialog-title" data-i18n="quick.title">Quick note</h2>
+        <span id="quick-status" class="muted small" data-i18n="quick.idle">Saves as you type</span>
+      </div>
+      <textarea id="quick-text" class="quick-text" rows="8" data-i18n-placeholder="quick.placeholder" placeholder="Type a thought…"></textarea>
+      <div class="dialog-actions">
+        <span class="spacer"></span>
+        <button type="button" class="btn" data-action="quick-done" data-i18n="quick.done">Done</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Event editor -->
+  <dialog id="event-dialog" class="dialog">
+    <form id="event-form" class="dialog-body">
+      <h2 id="event-dialog-title" class="dialog-title" data-i18n="event.newTitle">New event</h2>
+      <label class="field">
+        <span data-i18n="event.title">Title</span>
+        <input id="event-title" name="title" type="text" required maxlength="120">
+      </label>
+      <label class="field">
+        <span data-i18n="event.type">Type</span>
+        <select id="event-type" name="type">
+          <option value="event" data-i18n="type.event">Event</option>
+          <option value="meeting" data-i18n="type.meeting">Meeting</option>
+          <option value="birthday" data-i18n="type.birthday">Birthday</option>
+          <option value="class" data-i18n="type.class">Class</option>
+          <option value="reminder" data-i18n="type.reminder">Reminder</option>
+        </select>
+      </label>
+      <div class="row">
+        <label class="field">
+          <span data-i18n="event.date">Date</span>
+          <input id="event-date" name="date" type="date" required>
+        </label>
+        <label class="field">
+          <span data-i18n="event.time">Time (optional)</span>
+          <input id="event-time" name="time" type="time">
+        </label>
+      </div>
+      <label class="field">
+        <span data-i18n="event.repeat">Repeat</span>
+        <select id="event-repeat" name="repeat">
+          <option value="none" data-i18n="repeat.none">Does not repeat</option>
+          <option value="daily" data-i18n="repeat.daily">Daily</option>
+          <option value="weekly" data-i18n="repeat.weekly">Weekly</option>
+          <option value="monthly" data-i18n="repeat.monthly">Monthly</option>
+          <option value="yearly" data-i18n="repeat.yearly">Yearly</option>
+        </select>
+      </label>
+      <label class="field">
+        <span data-i18n="event.notes">Notes</span>
+        <textarea id="event-notes" name="notes" rows="3"></textarea>
+      </label>
+      <div class="dialog-actions">
+        <button type="button" id="event-delete" class="btn btn-danger" data-action="event-delete-current" data-i18n="common.delete">Delete</button>
+        <span class="spacer"></span>
+        <button type="button" class="btn btn-text" data-action="close-dialog" data-dialog="event-dialog" data-i18n="common.cancel">Cancel</button>
+        <button type="submit" class="btn" data-i18n="common.save">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Habit editor -->
+  <dialog id="habit-dialog" class="dialog">
+    <form id="habit-form" class="dialog-body">
+      <h2 id="habit-dialog-title" class="dialog-title" data-i18n="habits.newTitle">New habit</h2>
+      <div class="row">
+        <label class="field narrow">
+          <span data-i18n="habits.icon">Icon</span>
+          <input id="habit-icon" name="icon" type="text" maxlength="4" placeholder="✅">
+        </label>
+        <label class="field">
+          <span data-i18n="habits.name">Name</span>
+          <input id="habit-name" name="name" type="text" required maxlength="80">
+        </label>
+      </div>
+      <label class="field">
+        <span data-i18n="habits.schedule">Schedule</span>
+        <select id="habit-schedule" name="scheduleType">
+          <option value="daily" data-i18n="habits.daily">Every day</option>
+          <option value="weekdays" data-i18n="habits.weekdays">Specific days</option>
+        </select>
+      </label>
+      <fieldset id="habit-days-wrap" class="days-wrap" hidden>
+        <legend data-i18n="habits.days">Days of the week</legend>
+        <div class="day-picks">
+          <label class="day-pick"><input type="checkbox" name="days" value="0"><span data-weekday="0"></span></label>
+          <label class="day-pick"><input type="checkbox" name="days" value="1"><span data-weekday="1"></span></label>
+          <label class="day-pick"><input type="checkbox" name="days" value="2"><span data-weekday="2"></span></label>
+          <label class="day-pick"><input type="checkbox" name="days" value="3"><span data-weekday="3"></span></label>
+          <label class="day-pick"><input type="checkbox" name="days" value="4"><span data-weekday="4"></span></label>
+          <label class="day-pick"><input type="checkbox" name="days" value="5"><span data-weekday="5"></span></label>
+          <label class="day-pick"><input type="checkbox" name="days" value="6"><span data-weekday="6"></span></label>
+        </div>
+      </fieldset>
+      <p id="habit-error" class="error" hidden data-i18n="habits.pickDay">Pick at least one day.</p>
+      <div class="dialog-actions">
+        <button type="button" id="habit-delete" class="btn btn-danger" data-action="habit-delete-current" data-i18n="common.delete">Delete</button>
+        <span class="spacer"></span>
+        <button type="button" class="btn btn-text" data-action="close-dialog" data-dialog="habit-dialog" data-i18n="common.cancel">Cancel</button>
+        <button type="submit" class="btn" data-i18n="common.save">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Goal editor -->
+  <dialog id="goal-dialog" class="dialog">
+    <form id="goal-form" class="dialog-body">
+      <h2 id="goal-dialog-title" class="dialog-title" data-i18n="goals.newTitle">New goal</h2>
+      <label class="field">
+        <span data-i18n="goals.title">Title</span>
+        <input id="goal-title" name="title" type="text" required maxlength="120">
+      </label>
+      <div class="row">
+        <label class="field">
+          <span data-i18n="goals.size">Size</span>
+          <select id="goal-size" name="size">
+            <option value="big" data-i18n="goals.sizeBig">Big</option>
+            <option value="small" data-i18n="goals.sizeSmall">Small</option>
+          </select>
+        </label>
+        <label class="field">
+          <span data-i18n="goals.deadlineOptional">Deadline (optional)</span>
+          <input id="goal-deadline" name="deadline" type="date">
+        </label>
+      </div>
+      <label class="field">
+        <span data-i18n="goals.mode">Progress tracking</span>
+        <select id="goal-mode" name="mode">
+          <option value="manual" data-i18n="goals.modeManual">Manual slider</option>
+          <option value="milestones" data-i18n="goals.modeMilestones">Milestones</option>
+          <option value="habit" data-i18n="goals.modeHabit">Linked habit</option>
+        </select>
+      </label>
+      <div id="goal-manual-wrap" class="field" hidden>
+        <span data-i18n="goals.manualValue">Progress</span>
+        <div class="range-row">
+          <input id="goal-manual" name="manualProgress" type="range" min="0" max="100" step="5" value="0">
+          <output id="goal-manual-out" for="goal-manual">0%</output>
+        </div>
+      </div>
+      <div id="goal-habit-wrap" hidden>
+        <label class="field">
+          <span data-i18n="goals.habit">Habit</span>
+          <select id="goal-habit" name="habitId"></select>
+        </label>
+        <label class="field">
+          <span data-i18n="goals.target">Target (check-ins)</span>
+          <input id="goal-target" name="target" type="number" min="1" max="100000" step="1" value="10">
+        </label>
+      </div>
+      <p id="goal-error" class="error" hidden></p>
+      <div class="dialog-actions">
+        <button type="button" id="goal-delete" class="btn btn-danger" data-action="goal-delete-current" data-i18n="common.delete">Delete</button>
+        <span class="spacer"></span>
+        <button type="button" class="btn btn-text" data-action="close-dialog" data-dialog="goal-dialog" data-i18n="common.cancel">Cancel</button>
+        <button type="submit" class="btn" data-i18n="common.save">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Note editor (full) -->
+  <dialog id="note-dialog" class="dialog">
+    <form id="note-form" class="dialog-body">
+      <h2 id="note-dialog-title" class="dialog-title" data-i18n="notes.newTitle">New note</h2>
+      <label class="field">
+        <span data-i18n="notes.title">Title (optional)</span>
+        <input id="note-title" name="title" type="text" maxlength="120">
+      </label>
+      <label class="field">
+        <span data-i18n="notes.body">Note</span>
+        <textarea id="note-body" name="body" rows="6" required></textarea>
+      </label>
+      <div class="row">
+        <label class="field">
+          <span data-i18n="notes.link">Link to</span>
+          <select id="note-link-type" name="linkedType">
+            <option value="" data-i18n="common.none">None</option>
+            <option value="event" data-i18n="notes.linkEvent">Event</option>
+            <option value="habit" data-i18n="notes.linkHabit">Habit</option>
+            <option value="goal" data-i18n="notes.linkGoal">Goal</option>
+          </select>
+        </label>
+        <label class="field">
+          <span data-i18n="notes.linkItem">Item</span>
+          <select id="note-link-target" name="linkedId" disabled></select>
+        </label>
+      </div>
+      <div class="dialog-actions">
+        <button type="button" id="note-delete" class="btn btn-danger" data-action="note-delete-current" data-i18n="common.delete">Delete</button>
+        <span class="spacer"></span>
+        <button type="button" class="btn btn-text" data-action="close-dialog" data-dialog="note-dialog" data-i18n="common.cancel">Cancel</button>
+        <button type="submit" class="btn" data-i18n="common.save">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="js/i18n.js"></script>
+  <script src="js/logic.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/weather.js"></script>
+  <script src="js/select.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

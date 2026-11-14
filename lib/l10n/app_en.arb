@@ -1,0 +1,255 @@
+{
+  "@@locale": "en",
+  "commonClear": "Clear",
+  "eventTitleRequired": "Enter a title.",
+  "notesClear": "Clear search",
+  "goalsTargetInvalid": "Enter a whole number, 1 or more.",
+  "goalsTitleRequired": "Enter a title.",
+  "habitsNameRequired": "Enter a name.",
+  "appTitle": "Daily",
+  "calAddEvent": "+ Event",
+  "calNext": "Next month",
+  "calNoItems": "Nothing on this day.",
+  "calPrev": "Previous month",
+  "calToday": "Today",
+  "cityDefault": "Moscow",
+  "commonAdd": "Add",
+  "commonCancel": "Cancel",
+  "commonDelete": "Delete",
+  "commonEdit": "Edit",
+  "commonNone": "None",
+  "commonSave": "Save",
+  "commonUntitled": "Untitled",
+  "confirmDelete": "Delete “{name}”?",
+  "@confirmDelete": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "confirmDiscard": "Discard unsaved changes?",
+  "eventDate": "Date",
+  "eventEditTitle": "Edit event",
+  "eventNewTitle": "New event",
+  "eventNotes": "Notes",
+  "eventRepeat": "Repeat",
+  "eventTime": "Time (optional)",
+  "eventTitle": "Title",
+  "eventType": "Type",
+  "fabNote": "+ note",
+  "goalsAdd": "+ New goal",
+  "goalsDeadline": "Deadline: {date}",
+  "@goalsDeadline": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "goalsDeadlineOptional": "Deadline (optional)",
+  "goalsEditTitle": "Edit goal",
+  "goalsEmpty": "No goals yet.",
+  "goalsHabit": "Habit",
+  "goalsHabitNone": "No habit selected",
+  "goalsHabitProgress": "{done} of {target}",
+  "@goalsHabitProgress": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "goalsHabitRequired": "Choose a habit to link.",
+  "goalsManualValue": "Progress",
+  "goalsMilestoneCount": "{done} of {total} done",
+  "@goalsMilestoneCount": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "goalsMilestoneDeadline": "Deadline (optional)",
+  "goalsMilestoneTitle": "New milestone",
+  "goalsMilestones": "Milestones",
+  "goalsMode": "Progress tracking",
+  "goalsModeHabit": "Linked habit",
+  "goalsModeManual": "Manual slider",
+  "goalsModeMilestones": "Milestones",
+  "goalsNewTitle": "New goal",
+  "goalsNoDeadline": "No deadline",
+  "goalsNoMilestones": "No milestones yet.",
+  "goalsNoSection": "Nothing here yet.",
+  "goalsPickHabit": "Choose a habit",
+  "goalsProgress": "Progress",
+  "goalsSectionBig": "Big goals",
+  "goalsSectionSmall": "Small goals",
+  "goalsSize": "Size",
+  "goalsSizeBig": "Big",
+  "goalsSizeSmall": "Small",
+  "goalsTarget": "Target (check-ins)",
+  "goalsTitle": "Title",
+  "greetAfternoon": "Good afternoon",
+  "greetEvening": "Good evening",
+  "greetMorning": "Good morning",
+  "greetNight": "Good night",
+  "habitsAdd": "+ New habit",
+  "habitsBest": "Best: {value}",
+  "@habitsBest": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "habitsDaily": "Every day",
+  "habitsDays": "Days of the week",
+  "habitsEditTitle": "Edit habit",
+  "habitsEmpty": "No habits yet. Add one to start tracking.",
+  "habitsIcon": "Icon",
+  "habitsName": "Name",
+  "habitsNewTitle": "New habit",
+  "habitsPickDay": "Pick at least one day.",
+  "habitsSchedule": "Schedule",
+  "habitsStreak": "🔥 {value}",
+  "@habitsStreak": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "habitsToggleDay": "Toggle {date}",
+  "@habitsToggleDay": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "habitsWeekdays": "Specific days",
+  "langToggle": "Switch language",
+  "navCalendar": "Calendar",
+  "navGoals": "Goals",
+  "navHabits": "Habits",
+  "navMain": "Main navigation",
+  "navNotes": "Notes",
+  "navToday": "Today",
+  "notesAdd": "+ New note",
+  "notesBody": "Note",
+  "notesEditTitle": "Edit note",
+  "notesEmpty": "No notes yet.",
+  "notesLink": "Link to",
+  "notesLinkEvent": "Event",
+  "notesLinkGoal": "Goal",
+  "notesLinkHabit": "Habit",
+  "notesLinkItem": "Item",
+  "notesLinkedMissing": "Deleted item",
+  "notesLinkedTo": "Linked to: {name}",
+  "@notesLinkedTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notesNewTitle": "New note",
+  "notesNoResults": "No notes match your search.",
+  "notesSearch": "Search notes",
+  "notesTitle": "Title (optional)",
+  "quickDone": "Done",
+  "quickIdle": "Saves as you type",
+  "quickPlaceholder": "Type a thought…",
+  "quickSaved": "Saved",
+  "quickSaving": "Saving…",
+  "quickTitle": "Quick note",
+  "repeatDaily": "Daily",
+  "repeatMonthly": "Monthly",
+  "repeatNone": "Does not repeat",
+  "repeatWeekly": "Weekly",
+  "repeatYearly": "Yearly",
+  "seedBigGoal": "Learn Spanish",
+  "seedBirthdayTitle": "Mom’s birthday",
+  "seedClassTitle": "English class",
+  "seedMs1": "Finish the basics course",
+  "seedMs2": "Hold a 10-minute chat",
+  "seedMs3": "Pass the B1 exam",
+  "seedNote": "Ideas for the weekend: visit the old town, try the new bakery.",
+  "seedReadHabit": "Read 20 pages",
+  "seedRunHabit": "Run",
+  "seedSmallGoal": "Run 20 times",
+  "todayAgenda": "Agenda",
+  "todayAgendaEmpty": "Nothing planned for today.",
+  "todayAllDay": "All day",
+  "todayGoalDeadline": "Goal deadline",
+  "todayGoals": "Active goals",
+  "todayGoalsEmpty": "No active goals yet.",
+  "todayHabits": "Habits due today",
+  "todayHabitsEmpty": "No habits due today.",
+  "todayMilestoneDeadline": "Milestone deadline",
+  "todayWeather": "Weather",
+  "typeBirthday": "Birthday",
+  "typeClass": "Class",
+  "typeEvent": "Event",
+  "typeMeeting": "Meeting",
+  "typeReminder": "Reminder",
+  "unitDay": "{n, plural, one{{n} day} few{{n} days} many{{n} days} other{{n} days}}",
+  "@unitDay": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "weatherError": "Could not load the weather.",
+  "weatherFallback": "Location unavailable: showing weather for {city}.",
+  "@weatherFallback": {
+    "placeholders": {
+      "city": {
+        "type": "String"
+      }
+    }
+  },
+  "weatherForecast": "5-day forecast",
+  "weatherLoading": "Getting the weather…",
+  "weatherOffline": "Offline: showing data from {time}.",
+  "@weatherOffline": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "weatherRetry": "Retry",
+  "weatherWind": "Wind {speed} km/h",
+  "@weatherWind": {
+    "placeholders": {
+      "speed": {
+        "type": "String"
+      }
+    }
+  },
+  "wxClear": "Clear sky",
+  "wxDrizzle": "Drizzle",
+  "wxFog": "Fog",
+  "wxFreezingDrizzle": "Freezing drizzle",
+  "wxFreezingRain": "Freezing rain",
+  "wxMostlyClear": "Mainly clear",
+  "wxOvercast": "Overcast",
+  "wxPartlyCloudy": "Partly cloudy",
+  "wxRain": "Rain",
+  "wxShowers": "Rain showers",
+  "wxSnow": "Snow",
+  "wxSnowGrains": "Snow grains",
+  "wxSnowShowers": "Snow showers",
+  "wxThunderHail": "Thunderstorm with hail",
+  "wxThunderstorm": "Thunderstorm",
+  "wxUnknown": "No data"
+}
