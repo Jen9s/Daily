@@ -1,6 +1,5 @@
 {
   "@@locale": "ru",
-  "goalsComplete": "Выполнено",
   "workStepAway": "Отошёл",
   "workBack": "Вернулся",
   "workAwaySince": "Отошёл в {time}",

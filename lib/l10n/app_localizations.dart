@@ -98,12 +98,6 @@ abstract class AppLocalizations {
     Locale('ru'),
   ];
 
-  /// No description provided for @goalsComplete.
-  ///
-  /// In en, this message translates to:
-  /// **'Done'**
-  String get goalsComplete;
-
   /// No description provided for @workStepAway.
   ///
   /// In en, this message translates to:

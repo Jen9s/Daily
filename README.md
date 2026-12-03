@@ -35,7 +35,7 @@
 
 - **📅 Calendar & schedule** — events, meetings, birthdays, classes and reminders with daily / weekly / monthly / yearly repeats. Month view that starts on Monday, gentle animated day selection, and a day card with everything planned.
 - **✅ Habits** — daily or chosen-weekday habits, a Monday-to-Sunday check row for the current week, current and best streaks ("🔥 5 days"). Icons include sports, gaming and a CS2 badge.
-- **🎯 Goals** — big and small goals with milestones. On Today, every unfinished goal can be moved forward right there — slider, milestone checkboxes or a "Done" button. Track progress by hand, by milestones, or automatically from a linked habit ("Run 20 times" fills up as you log runs).
+- **🎯 Goals** — big and small goals with milestones. On Today, every unfinished goal can be moved forward right there — with the slider or milestone checkboxes. Track progress by hand, by milestones, or automatically from a linked habit ("Run 20 times" fills up as you log runs).
 - **⏰ Deadline reminders** — notifications 7 days and 1 day before a goal or milestone deadline.
 - **💼 Work day** — tap "I'm at work" and "I'm leaving" on the Today screen: see when you can leave, live worked time, and overtime or shortfall. "Step away" / "I'm back" pauses the day and shows how long you were away. Built-in schedule: Mon–Thu 8 h 15 min, Fri 7 h of work plus a 45-minute lunch (9:00 → 18:00, Friday 9:00 → 16:45); times can be corrected.
 - **🌤 Weather** — current conditions and a 5-day forecast with your city's name (Los Angeles in English / Minsk in Russian if location is off), cached so it still shows offline.

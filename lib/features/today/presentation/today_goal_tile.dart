@@ -12,8 +12,8 @@ import '../../habits/presentation/habit_icon.dart';
 /// An unfinished goal on the Today screen with controls to move it forward.
 /// No editing or deleting here — that stays on the Goals tab.
 ///
-/// - manual: a slider (saved when released) + "Done" (sets 100%)
-/// - milestones: checkboxes for the remaining milestones + "Done" (ticks them all)
+/// - manual: a slider (saved when released)
+/// - milestones: checkboxes for the remaining milestones
 /// - habit: progress from the linked habit's check-ins (read-only here)
 class TodayGoalTile extends ConsumerStatefulWidget {
   const TodayGoalTile({
@@ -48,13 +48,6 @@ class _TodayGoalTileState extends ConsumerState<TodayGoalTile> {
     if (mounted) setState(() => _dragValue = null);
   }
 
-  Future<void> _completeMilestones(List<Milestone> open) async {
-    final repo = ref.read(goalsRepositoryProvider);
-    for (final m in open) {
-      await repo.updateMilestone(m.copyWith(done: true));
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
@@ -69,7 +62,6 @@ class _TodayGoalTileState extends ConsumerState<TodayGoalTile> {
     );
 
     final Widget body;
-    Widget? completeButton;
 
     switch (goal.mode) {
       case GoalMode.manual:
@@ -97,11 +89,6 @@ class _TodayGoalTileState extends ConsumerState<TodayGoalTile> {
             ),
           ],
         );
-        completeButton = FilledButton.tonalIcon(
-          onPressed: () => _saveManual(100),
-          icon: const Icon(Icons.check_rounded, size: 18),
-          label: Text(l.goalsComplete),
-        );
 
       case GoalMode.milestones:
         final open = widget.milestones.where((m) => !m.done && m.deletedAt == null).toList()
@@ -126,13 +113,6 @@ class _TodayGoalTileState extends ConsumerState<TodayGoalTile> {
                 ),
           ],
         );
-        if (open.isNotEmpty) {
-          completeButton = FilledButton.tonalIcon(
-            onPressed: () => _completeMilestones(open),
-            icon: const Icon(Icons.check_rounded, size: 18),
-            label: Text(l.goalsComplete),
-          );
-        }
 
       case GoalMode.habit:
         final habit = widget.habits.where((h) => h.id == goal.habitId).firstOrNull;
@@ -172,12 +152,7 @@ class _TodayGoalTileState extends ConsumerState<TodayGoalTile> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: [
-              Expanded(child: title),
-              if (completeButton != null) ...[const SizedBox(width: 8), completeButton],
-            ],
-          ),
+          title,
           body,
         ],
       ),

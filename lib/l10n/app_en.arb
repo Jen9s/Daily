@@ -1,6 +1,5 @@
 {
   "@@locale": "en",
-  "goalsComplete": "Done",
   "workStepAway": "Step away",
   "workBack": "I'm back",
   "workAwaySince": "Away since {time}",

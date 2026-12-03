@@ -10,9 +10,6 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get goalsComplete => 'Done';
-
-  @override
   String get workStepAway => 'Step away';
 
   @override

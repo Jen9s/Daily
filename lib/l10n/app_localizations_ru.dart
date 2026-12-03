@@ -10,9 +10,6 @@ class AppLocalizationsRu extends AppLocalizations {
   AppLocalizationsRu([String locale = 'ru']) : super(locale);
 
   @override
-  String get goalsComplete => 'Выполнено';
-
-  @override
   String get workStepAway => 'Отошёл';
 
   @override
