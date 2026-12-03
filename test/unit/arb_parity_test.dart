@@ -12,10 +12,13 @@ Map<String, String> messages(String path) {
   };
 }
 
-final _placeholder = RegExp(r'\{(\w+)(?:,\s*(\w+)\s*,)?');
+/// Real ICU arguments only: `{name}` and the head of `{name, plural,`.
+/// Case bodies such as `one{Marked {n} day}` must not count as arguments,
+/// otherwise the English word after `one{` looks like a placeholder.
+final _placeholder = RegExp(r'\{(\w+)\}|\{(\w+),\s*\w+\s*,');
 
 Set<String> placeholdersOf(String s) => {
-      for (final m in _placeholder.allMatches(s)) m.group(1)!,
+      for (final m in _placeholder.allMatches(s)) (m.group(1) ?? m.group(2))!,
     };
 
 void main() {

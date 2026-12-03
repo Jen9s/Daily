@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
@@ -8,6 +10,7 @@ import '../../../core/utils/date_utils.dart';
 import '../../../core/widgets/common.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../habits/domain/habit.dart';
+import '../../habits/presentation/habit_icon.dart';
 import '../domain/goal.dart';
 
 /// Opens the add form, or the edit form when [goal] is given.
@@ -109,6 +112,11 @@ class _GoalFormState extends ConsumerState<GoalForm> {
           target: () => isHabit ? target : null,
         ),
       );
+    }
+    // Deadline reminders need the notification permission; asked at point of use,
+    // without blocking the save.
+    if (_deadline != null) {
+      unawaited(ref.read(notificationServiceProvider).requestPermission());
     }
     if (mounted) Navigator.of(context).pop();
   }
@@ -226,7 +234,7 @@ class _GoalFormState extends ConsumerState<GoalForm> {
               expandedInsets: EdgeInsets.zero,
               errorText: _habitError ? l.goalsHabitRequired : null,
               dropdownMenuEntries: [
-                for (final h in habits) DropdownMenuEntry(value: h.id, label: '${h.icon} ${h.name}'),
+                for (final h in habits) DropdownMenuEntry(value: h.id, label: '${habitIconText(h.icon)} ${h.name}'),
               ],
               onSelected: (id) => setState(() {
                 _habitId = id;

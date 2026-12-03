@@ -13,7 +13,14 @@ import '../domain/weather_repository.dart';
 /// Forces a fresh forecast (bypasses the 30-minute cache), then reloads the card.
 /// Used by pull-to-refresh and the Retry button.
 Future<void> refreshWeather(WidgetRef ref) async {
-  await ref.read(weatherRepositoryProvider).get(force: true);
+  final locale = ref.read(effectiveLocaleProvider);
+  await ref
+      .read(weatherRepositoryProvider)
+      .get(
+        force: true,
+        fallback: weatherFallbackFor(locale.languageCode),
+        languageCode: locale.languageCode,
+      );
   ref.invalidate(weatherProvider);
 }
 
@@ -69,7 +76,10 @@ class WeatherCard extends ConsumerWidget {
     }
 
     return SectionCard(
-      title: l.todayWeather,
+      // Real location: its city name (or just "Weather" if the lookup failed); fallback: the default city.
+      title: result.cityName != null
+          ? l.weatherCity(result.cityName!)
+          : (result.isFallback ? l.weatherCity(l.cityDefault) : l.todayWeather),
       child: _WeatherBody(result: result, data: data),
     );
   }

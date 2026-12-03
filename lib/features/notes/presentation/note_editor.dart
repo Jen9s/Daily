@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/providers.dart';
 import '../../../core/widgets/common.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../habits/presentation/habit_icon.dart';
 import '../domain/note.dart';
 
 // ---------------------------------------------------------------------------
@@ -169,7 +170,7 @@ class _NoteEditorState extends ConsumerState<NoteEditor> {
       case NoteLinkType.habit:
         final habits = ref.watch(habitsProvider).value ?? const [];
         return [
-          for (final h in habits) DropdownMenuEntry(value: h.id, label: '${h.icon} ${h.name}'.trim()),
+          for (final h in habits) DropdownMenuEntry(value: h.id, label: '${habitIconText(h.icon)} ${h.name}'.trim()),
         ];
       case NoteLinkType.goal:
         final goals = ref.watch(goalsProvider).value ?? const [];

@@ -98,6 +98,132 @@ abstract class AppLocalizations {
     Locale('ru'),
   ];
 
+  /// No description provided for @durationHM.
+  ///
+  /// In en, this message translates to:
+  /// **'{h} h {m} min'**
+  String durationHM(int h, int m);
+
+  /// No description provided for @durationM.
+  ///
+  /// In en, this message translates to:
+  /// **'{m} min'**
+  String durationM(int m);
+
+  /// No description provided for @goalsCheckins.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, one{Marked {n} day} other{Marked {n} days}}'**
+  String goalsCheckins(int n);
+
+  /// No description provided for @goalsDoneToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Done today'**
+  String get goalsDoneToday;
+
+  /// No description provided for @workArrive.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'m at work'**
+  String get workArrive;
+
+  /// No description provided for @workArrivedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrived {time}'**
+  String workArrivedAt(String time);
+
+  /// No description provided for @workEditTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Change time'**
+  String get workEditTime;
+
+  /// No description provided for @workExact.
+  ///
+  /// In en, this message translates to:
+  /// **'Exactly on time'**
+  String get workExact;
+
+  /// No description provided for @workLeave.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'m leaving'**
+  String get workLeave;
+
+  /// No description provided for @workLeaveAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave at {time}'**
+  String workLeaveAt(String time);
+
+  /// No description provided for @workLeftAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Left at {time}'**
+  String workLeftAt(String time);
+
+  /// No description provided for @workLogAnyway.
+  ///
+  /// In en, this message translates to:
+  /// **'Log anyway'**
+  String get workLogAnyway;
+
+  /// No description provided for @workLunchNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Includes a 45-min lunch break'**
+  String get workLunchNote;
+
+  /// No description provided for @workOvertime.
+  ///
+  /// In en, this message translates to:
+  /// **'+{duration} overtime'**
+  String workOvertime(String duration);
+
+  /// No description provided for @workResetConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear this day\'s work times?'**
+  String get workResetConfirm;
+
+  /// No description provided for @workResetDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset day'**
+  String get workResetDay;
+
+  /// No description provided for @workTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Work day'**
+  String get workTitle;
+
+  /// No description provided for @workUndertime.
+  ///
+  /// In en, this message translates to:
+  /// **'{duration} short'**
+  String workUndertime(String duration);
+
+  /// No description provided for @workUndoLeave.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo leave'**
+  String get workUndoLeave;
+
+  /// No description provided for @workWeekend.
+  ///
+  /// In en, this message translates to:
+  /// **'Day off 🎉'**
+  String get workWeekend;
+
+  /// No description provided for @workWorked.
+  ///
+  /// In en, this message translates to:
+  /// **'Worked {duration}'**
+  String workWorked(String duration);
+
   /// No description provided for @commonClear.
   ///
   /// In en, this message translates to:
@@ -710,6 +836,30 @@ abstract class AppLocalizations {
   /// **'Title (optional)'**
   String get notesTitle;
 
+  /// No description provided for @notifChannelDeadlines.
+  ///
+  /// In en, this message translates to:
+  /// **'Deadlines'**
+  String get notifChannelDeadlines;
+
+  /// No description provided for @notifDeadlineBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Due {date}'**
+  String notifDeadlineBody(String date);
+
+  /// No description provided for @notifDeadlineTomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow is the deadline: {title}'**
+  String notifDeadlineTomorrow(String title);
+
+  /// No description provided for @notifDeadlineWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'In a week: {title}'**
+  String notifDeadlineWeek(String title);
+
   /// No description provided for @quickDone.
   ///
   /// In en, this message translates to:
@@ -931,6 +1081,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{n, plural, one{{n} day} few{{n} days} many{{n} days} other{{n} days}}'**
   String unitDay(int n);
+
+  /// No description provided for @weatherCity.
+  ///
+  /// In en, this message translates to:
+  /// **'Weather · {city}'**
+  String weatherCity(String city);
 
   /// No description provided for @weatherError.
   ///

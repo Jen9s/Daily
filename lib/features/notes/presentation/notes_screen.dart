@@ -7,6 +7,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/date_utils.dart';
 import '../../../core/widgets/common.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../habits/presentation/habit_icon.dart';
 import '../domain/note.dart';
 import 'note_editor.dart';
 
@@ -164,7 +165,7 @@ class _NoteCard extends ConsumerWidget {
                     ),
                     if (link != null) ...[
                       const SizedBox(width: 8),
-                      Flexible(child: _LinkPill(text: link)),
+                      Flexible(child: _LinkPill(label: link)),
                     ],
                   ],
                 ),
@@ -178,7 +179,7 @@ class _NoteCard extends ConsumerWidget {
 
   /// Name of the linked event / habit / goal, or the "deleted" label when the
   /// target no longer exists. Null when there is no link or the lists are still loading.
-  String? _linkLabel(WidgetRef ref, AppLocalizations l) {
+  _LinkLabel? _linkLabel(WidgetRef ref, AppLocalizations l) {
     final type = note.linkedType;
     final id = note.linkedId;
     if (type == null || id == null) return null;
@@ -188,43 +189,67 @@ class _NoteCard extends ConsumerWidget {
         final events = ref.watch(eventsProvider).value;
         if (events == null) return null;
         for (final e in events) {
-          if (e.id == id) return e.title.trim().isEmpty ? l.commonUntitled : e.title;
+          if (e.id == id) return _LinkLabel(e.title.trim().isEmpty ? l.commonUntitled : e.title);
         }
-        return l.notesLinkedMissing;
+        return _LinkLabel(l.notesLinkedMissing);
       case NoteLinkType.habit:
         final habits = ref.watch(habitsProvider).value;
         if (habits == null) return null;
         for (final h in habits) {
-          if (h.id == id) return '${h.icon} ${h.name}'.trim();
+          if (h.id == id) {
+            return _LinkLabel(h.name.trim(), icon: h.icon.isEmpty ? null : h.icon);
+          }
         }
-        return l.notesLinkedMissing;
+        return _LinkLabel(l.notesLinkedMissing);
       case NoteLinkType.goal:
         final goals = ref.watch(goalsProvider).value;
         if (goals == null) return null;
         for (final g in goals) {
-          if (g.id == id) return g.title.trim().isEmpty ? l.commonUntitled : g.title;
+          if (g.id == id) return _LinkLabel(g.title.trim().isEmpty ? l.commonUntitled : g.title);
         }
-        return l.notesLinkedMissing;
+        return _LinkLabel(l.notesLinkedMissing);
     }
   }
 }
 
-class _LinkPill extends StatelessWidget {
-  const _LinkPill({required this.text});
+/// Display label of a linked item; [icon] is a habit icon (emoji or CS2 badge) shown before the text.
+class _LinkLabel {
+  const _LinkLabel(this.text, {this.icon});
 
   final String text;
+  final String? icon;
+}
+
+class _LinkPill extends StatelessWidget {
+  const _LinkPill({required this.label});
+
+  final _LinkLabel label;
 
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
+    final style = TextStyle(color: p.accentText, fontSize: 12, fontWeight: FontWeight.w700);
+    final icon = label.icon;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(color: p.accentSoft, borderRadius: BorderRadius.circular(99)),
-      child: Text(
-        '🔗 $text',
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: TextStyle(color: p.accentText, fontSize: 12, fontWeight: FontWeight.w700),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text('🔗 ', style: style),
+          if (icon != null) ...[
+            HabitIcon(icon: icon, size: 14),
+            const SizedBox(width: 4),
+          ],
+          Flexible(
+            child: Text(
+              label.text,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: style,
+            ),
+          ),
+        ],
       ),
     );
   }

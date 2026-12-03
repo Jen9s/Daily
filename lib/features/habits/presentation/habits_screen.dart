@@ -10,6 +10,7 @@ import '../../../l10n/app_localizations.dart';
 import '../domain/habit.dart';
 import '../domain/habit_logic.dart';
 import 'habit_form.dart';
+import 'habit_icon.dart';
 
 /// Habits tab: one card per habit with streak stats and a 7-day check strip.
 class HabitsScreen extends ConsumerWidget {
@@ -69,7 +70,8 @@ class _HabitCard extends ConsumerWidget {
         if (log.habitId == habit.id && log.deletedAt == null) log.dateKey,
     };
     final today = fromDateKey(todayKey) ?? startOfDay(DateTime.now());
-    final days = [for (var i = 6; i >= 0; i--) addDays(today, -i)];
+    final monday = startOfWeek(today);
+    final days = [for (var i = 0; i < 7; i++) addDays(monday, i)];
     final stats = '${l.habitsStreak(l.unitDay(streak))} · ${l.habitsBest(l.unitDay(best))}';
 
     return SectionCard(
@@ -79,7 +81,7 @@ class _HabitCard extends ConsumerWidget {
         children: [
           Row(
             children: [
-              Text(habit.icon, style: const TextStyle(fontSize: 34, height: 1.1)),
+              HabitIcon(icon: habit.icon, size: 34),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
@@ -125,6 +127,7 @@ class _HabitCard extends ConsumerWidget {
                     done: doneKeys.contains(toDateKey(day)),
                     due: isDue(habit, toDateKey(day)),
                     isToday: toDateKey(day) == todayKey,
+                    future: toDateKey(day).compareTo(todayKey) > 0,
                     onTap: () {
                       ref.read(habitsRepositoryProvider).toggleLog(habit.id, toDateKey(day));
                     },
@@ -156,6 +159,7 @@ class _DayCheck extends StatelessWidget {
     required this.done,
     required this.due,
     required this.isToday,
+    required this.future,
     required this.onTap,
   });
 
@@ -166,7 +170,12 @@ class _DayCheck extends StatelessWidget {
   /// Not-due days are dimmed but still tappable.
   final bool due;
   final bool isToday;
-  final VoidCallback onTap;
+
+  /// Later than today: shown dimmed and not tappable.
+  final bool future;
+
+  /// Null when the day cannot be toggled (future days).
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -188,14 +197,15 @@ class _DayCheck extends StatelessWidget {
         ),
         const SizedBox(height: 4),
         Opacity(
-          opacity: due ? 1 : 0.55,
+          opacity: future ? 0.35 : (due ? 1 : 0.55),
           child: Semantics(
             button: true,
+            enabled: !future,
             checked: done,
             label: semanticsLabel,
             child: InkWell(
               customBorder: const CircleBorder(),
-              onTap: onTap,
+              onTap: future ? null : onTap,
               child: Container(
                 width: 40,
                 height: 40,

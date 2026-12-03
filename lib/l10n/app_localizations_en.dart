@@ -10,6 +10,93 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String durationHM(int h, int m) {
+    return '$h h $m min';
+  }
+
+  @override
+  String durationM(int m) {
+    return '$m min';
+  }
+
+  @override
+  String goalsCheckins(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Marked $n days',
+      one: 'Marked $n day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get goalsDoneToday => 'Done today';
+
+  @override
+  String get workArrive => 'I\'m at work';
+
+  @override
+  String workArrivedAt(String time) {
+    return 'Arrived $time';
+  }
+
+  @override
+  String get workEditTime => 'Change time';
+
+  @override
+  String get workExact => 'Exactly on time';
+
+  @override
+  String get workLeave => 'I\'m leaving';
+
+  @override
+  String workLeaveAt(String time) {
+    return 'Leave at $time';
+  }
+
+  @override
+  String workLeftAt(String time) {
+    return 'Left at $time';
+  }
+
+  @override
+  String get workLogAnyway => 'Log anyway';
+
+  @override
+  String get workLunchNote => 'Includes a 45-min lunch break';
+
+  @override
+  String workOvertime(String duration) {
+    return '+$duration overtime';
+  }
+
+  @override
+  String get workResetConfirm => 'Clear this day\'s work times?';
+
+  @override
+  String get workResetDay => 'Reset day';
+
+  @override
+  String get workTitle => 'Work day';
+
+  @override
+  String workUndertime(String duration) {
+    return '$duration short';
+  }
+
+  @override
+  String get workUndoLeave => 'Undo leave';
+
+  @override
+  String get workWeekend => 'Day off 🎉';
+
+  @override
+  String workWorked(String duration) {
+    return 'Worked $duration';
+  }
+
+  @override
   String get commonClear => 'Clear';
 
   @override
@@ -332,6 +419,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notesTitle => 'Title (optional)';
 
   @override
+  String get notifChannelDeadlines => 'Deadlines';
+
+  @override
+  String notifDeadlineBody(String date) {
+    return 'Due $date';
+  }
+
+  @override
+  String notifDeadlineTomorrow(String title) {
+    return 'Tomorrow is the deadline: $title';
+  }
+
+  @override
+  String notifDeadlineWeek(String title) {
+    return 'In a week: $title';
+  }
+
+  @override
   String get quickDone => 'Done';
 
   @override
@@ -451,6 +556,11 @@ class AppLocalizationsEn extends AppLocalizations {
       one: '$n day',
     );
     return '$_temp0';
+  }
+
+  @override
+  String weatherCity(String city) {
+    return 'Weather · $city';
   }
 
   @override

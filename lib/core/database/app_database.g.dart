@@ -3483,6 +3483,17 @@ class $WeatherCacheTable extends WeatherCache
     type: DriftSqlType.dateTime,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _cityNameMeta = const VerificationMeta(
+    'cityName',
+  );
+  @override
+  late final GeneratedColumn<String> cityName = GeneratedColumn<String>(
+    'city_name',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -3494,6 +3505,7 @@ class $WeatherCacheTable extends WeatherCache
     isFallback,
     json,
     fetchedAt,
+    cityName,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -3574,6 +3586,12 @@ class $WeatherCacheTable extends WeatherCache
     } else if (isInserting) {
       context.missing(_fetchedAtMeta);
     }
+    if (data.containsKey('city_name')) {
+      context.handle(
+        _cityNameMeta,
+        cityName.isAcceptableOrUnknown(data['city_name']!, _cityNameMeta),
+      );
+    }
     return context;
   }
 
@@ -3619,6 +3637,10 @@ class $WeatherCacheTable extends WeatherCache
         DriftSqlType.dateTime,
         data['${effectivePrefix}fetched_at'],
       )!,
+      cityName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}city_name'],
+      ),
     );
   }
 
@@ -3640,6 +3662,9 @@ class WeatherCacheRow extends DataClass implements Insertable<WeatherCacheRow> {
   /// JSON-encoded WeatherData.
   final String json;
   final DateTime fetchedAt;
+
+  /// Locality name from reverse geocoding; null for the fallback city.
+  final String? cityName;
   const WeatherCacheRow({
     required this.id,
     required this.createdAt,
@@ -3650,6 +3675,7 @@ class WeatherCacheRow extends DataClass implements Insertable<WeatherCacheRow> {
     required this.isFallback,
     required this.json,
     required this.fetchedAt,
+    this.cityName,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -3665,6 +3691,9 @@ class WeatherCacheRow extends DataClass implements Insertable<WeatherCacheRow> {
     map['is_fallback'] = Variable<bool>(isFallback);
     map['json'] = Variable<String>(json);
     map['fetched_at'] = Variable<DateTime>(fetchedAt);
+    if (!nullToAbsent || cityName != null) {
+      map['city_name'] = Variable<String>(cityName);
+    }
     return map;
   }
 
@@ -3681,6 +3710,9 @@ class WeatherCacheRow extends DataClass implements Insertable<WeatherCacheRow> {
       isFallback: Value(isFallback),
       json: Value(json),
       fetchedAt: Value(fetchedAt),
+      cityName: cityName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(cityName),
     );
   }
 
@@ -3699,6 +3731,7 @@ class WeatherCacheRow extends DataClass implements Insertable<WeatherCacheRow> {
       isFallback: serializer.fromJson<bool>(json['isFallback']),
       json: serializer.fromJson<String>(json['json']),
       fetchedAt: serializer.fromJson<DateTime>(json['fetchedAt']),
+      cityName: serializer.fromJson<String?>(json['cityName']),
     );
   }
   @override
@@ -3714,6 +3747,7 @@ class WeatherCacheRow extends DataClass implements Insertable<WeatherCacheRow> {
       'isFallback': serializer.toJson<bool>(isFallback),
       'json': serializer.toJson<String>(json),
       'fetchedAt': serializer.toJson<DateTime>(fetchedAt),
+      'cityName': serializer.toJson<String?>(cityName),
     };
   }
 
@@ -3727,6 +3761,7 @@ class WeatherCacheRow extends DataClass implements Insertable<WeatherCacheRow> {
     bool? isFallback,
     String? json,
     DateTime? fetchedAt,
+    Value<String?> cityName = const Value.absent(),
   }) => WeatherCacheRow(
     id: id ?? this.id,
     createdAt: createdAt ?? this.createdAt,
@@ -3737,6 +3772,7 @@ class WeatherCacheRow extends DataClass implements Insertable<WeatherCacheRow> {
     isFallback: isFallback ?? this.isFallback,
     json: json ?? this.json,
     fetchedAt: fetchedAt ?? this.fetchedAt,
+    cityName: cityName.present ? cityName.value : this.cityName,
   );
   WeatherCacheRow copyWithCompanion(WeatherCacheCompanion data) {
     return WeatherCacheRow(
@@ -3751,6 +3787,7 @@ class WeatherCacheRow extends DataClass implements Insertable<WeatherCacheRow> {
           : this.isFallback,
       json: data.json.present ? data.json.value : this.json,
       fetchedAt: data.fetchedAt.present ? data.fetchedAt.value : this.fetchedAt,
+      cityName: data.cityName.present ? data.cityName.value : this.cityName,
     );
   }
 
@@ -3765,7 +3802,8 @@ class WeatherCacheRow extends DataClass implements Insertable<WeatherCacheRow> {
           ..write('lon: $lon, ')
           ..write('isFallback: $isFallback, ')
           ..write('json: $json, ')
-          ..write('fetchedAt: $fetchedAt')
+          ..write('fetchedAt: $fetchedAt, ')
+          ..write('cityName: $cityName')
           ..write(')'))
         .toString();
   }
@@ -3781,6 +3819,7 @@ class WeatherCacheRow extends DataClass implements Insertable<WeatherCacheRow> {
     isFallback,
     json,
     fetchedAt,
+    cityName,
   );
   @override
   bool operator ==(Object other) =>
@@ -3794,7 +3833,8 @@ class WeatherCacheRow extends DataClass implements Insertable<WeatherCacheRow> {
           other.lon == this.lon &&
           other.isFallback == this.isFallback &&
           other.json == this.json &&
-          other.fetchedAt == this.fetchedAt);
+          other.fetchedAt == this.fetchedAt &&
+          other.cityName == this.cityName);
 }
 
 class WeatherCacheCompanion extends UpdateCompanion<WeatherCacheRow> {
@@ -3807,6 +3847,7 @@ class WeatherCacheCompanion extends UpdateCompanion<WeatherCacheRow> {
   final Value<bool> isFallback;
   final Value<String> json;
   final Value<DateTime> fetchedAt;
+  final Value<String?> cityName;
   final Value<int> rowid;
   const WeatherCacheCompanion({
     this.id = const Value.absent(),
@@ -3818,6 +3859,7 @@ class WeatherCacheCompanion extends UpdateCompanion<WeatherCacheRow> {
     this.isFallback = const Value.absent(),
     this.json = const Value.absent(),
     this.fetchedAt = const Value.absent(),
+    this.cityName = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   WeatherCacheCompanion.insert({
@@ -3830,6 +3872,7 @@ class WeatherCacheCompanion extends UpdateCompanion<WeatherCacheRow> {
     required bool isFallback,
     required String json,
     required DateTime fetchedAt,
+    this.cityName = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        createdAt = Value(createdAt),
@@ -3849,6 +3892,7 @@ class WeatherCacheCompanion extends UpdateCompanion<WeatherCacheRow> {
     Expression<bool>? isFallback,
     Expression<String>? json,
     Expression<DateTime>? fetchedAt,
+    Expression<String>? cityName,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -3861,6 +3905,7 @@ class WeatherCacheCompanion extends UpdateCompanion<WeatherCacheRow> {
       if (isFallback != null) 'is_fallback': isFallback,
       if (json != null) 'json': json,
       if (fetchedAt != null) 'fetched_at': fetchedAt,
+      if (cityName != null) 'city_name': cityName,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -3875,6 +3920,7 @@ class WeatherCacheCompanion extends UpdateCompanion<WeatherCacheRow> {
     Value<bool>? isFallback,
     Value<String>? json,
     Value<DateTime>? fetchedAt,
+    Value<String?>? cityName,
     Value<int>? rowid,
   }) {
     return WeatherCacheCompanion(
@@ -3887,6 +3933,7 @@ class WeatherCacheCompanion extends UpdateCompanion<WeatherCacheRow> {
       isFallback: isFallback ?? this.isFallback,
       json: json ?? this.json,
       fetchedAt: fetchedAt ?? this.fetchedAt,
+      cityName: cityName ?? this.cityName,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -3921,6 +3968,9 @@ class WeatherCacheCompanion extends UpdateCompanion<WeatherCacheRow> {
     if (fetchedAt.present) {
       map['fetched_at'] = Variable<DateTime>(fetchedAt.value);
     }
+    if (cityName.present) {
+      map['city_name'] = Variable<String>(cityName.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -3939,6 +3989,889 @@ class WeatherCacheCompanion extends UpdateCompanion<WeatherCacheRow> {
           ..write('isFallback: $isFallback, ')
           ..write('json: $json, ')
           ..write('fetchedAt: $fetchedAt, ')
+          ..write('cityName: $cityName, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $GoalLogsTable extends GoalLogs
+    with TableInfo<$GoalLogsTable, GoalLogRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $GoalLogsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _goalIdMeta = const VerificationMeta('goalId');
+  @override
+  late final GeneratedColumn<String> goalId = GeneratedColumn<String>(
+    'goal_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _dateKeyMeta = const VerificationMeta(
+    'dateKey',
+  );
+  @override
+  late final GeneratedColumn<String> dateKey = GeneratedColumn<String>(
+    'date_key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    goalId,
+    dateKey,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'goal_logs';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<GoalLogRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    if (data.containsKey('goal_id')) {
+      context.handle(
+        _goalIdMeta,
+        goalId.isAcceptableOrUnknown(data['goal_id']!, _goalIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_goalIdMeta);
+    }
+    if (data.containsKey('date_key')) {
+      context.handle(
+        _dateKeyMeta,
+        dateKey.isAcceptableOrUnknown(data['date_key']!, _dateKeyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_dateKeyMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  GoalLogRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return GoalLogRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      goalId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}goal_id'],
+      )!,
+      dateKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}date_key'],
+      )!,
+    );
+  }
+
+  @override
+  $GoalLogsTable createAlias(String alias) {
+    return $GoalLogsTable(attachedDatabase, alias);
+  }
+}
+
+class GoalLogRow extends DataClass implements Insertable<GoalLogRow> {
+  final String id;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final DateTime? deletedAt;
+  final String goalId;
+
+  /// 'YYYY-MM-DD' (local calendar day of the check-in)
+  final String dateKey;
+  const GoalLogRow({
+    required this.id,
+    required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
+    required this.goalId,
+    required this.dateKey,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    map['goal_id'] = Variable<String>(goalId);
+    map['date_key'] = Variable<String>(dateKey);
+    return map;
+  }
+
+  GoalLogsCompanion toCompanion(bool nullToAbsent) {
+    return GoalLogsCompanion(
+      id: Value(id),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      goalId: Value(goalId),
+      dateKey: Value(dateKey),
+    );
+  }
+
+  factory GoalLogRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return GoalLogRow(
+      id: serializer.fromJson<String>(json['id']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+      goalId: serializer.fromJson<String>(json['goalId']),
+      dateKey: serializer.fromJson<String>(json['dateKey']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+      'goalId': serializer.toJson<String>(goalId),
+      'dateKey': serializer.toJson<String>(dateKey),
+    };
+  }
+
+  GoalLogRow copyWith({
+    String? id,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    Value<DateTime?> deletedAt = const Value.absent(),
+    String? goalId,
+    String? dateKey,
+  }) => GoalLogRow(
+    id: id ?? this.id,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    goalId: goalId ?? this.goalId,
+    dateKey: dateKey ?? this.dateKey,
+  );
+  GoalLogRow copyWithCompanion(GoalLogsCompanion data) {
+    return GoalLogRow(
+      id: data.id.present ? data.id.value : this.id,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      goalId: data.goalId.present ? data.goalId.value : this.goalId,
+      dateKey: data.dateKey.present ? data.dateKey.value : this.dateKey,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('GoalLogRow(')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('goalId: $goalId, ')
+          ..write('dateKey: $dateKey')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, createdAt, updatedAt, deletedAt, goalId, dateKey);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is GoalLogRow &&
+          other.id == this.id &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt &&
+          other.goalId == this.goalId &&
+          other.dateKey == this.dateKey);
+}
+
+class GoalLogsCompanion extends UpdateCompanion<GoalLogRow> {
+  final Value<String> id;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<DateTime?> deletedAt;
+  final Value<String> goalId;
+  final Value<String> dateKey;
+  final Value<int> rowid;
+  const GoalLogsCompanion({
+    this.id = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.goalId = const Value.absent(),
+    this.dateKey = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  GoalLogsCompanion.insert({
+    required String id,
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    this.deletedAt = const Value.absent(),
+    required String goalId,
+    required String dateKey,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt),
+       goalId = Value(goalId),
+       dateKey = Value(dateKey);
+  static Insertable<GoalLogRow> custom({
+    Expression<String>? id,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<DateTime>? deletedAt,
+    Expression<String>? goalId,
+    Expression<String>? dateKey,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (goalId != null) 'goal_id': goalId,
+      if (dateKey != null) 'date_key': dateKey,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  GoalLogsCompanion copyWith({
+    Value<String>? id,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<DateTime?>? deletedAt,
+    Value<String>? goalId,
+    Value<String>? dateKey,
+    Value<int>? rowid,
+  }) {
+    return GoalLogsCompanion(
+      id: id ?? this.id,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      goalId: goalId ?? this.goalId,
+      dateKey: dateKey ?? this.dateKey,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (goalId.present) {
+      map['goal_id'] = Variable<String>(goalId.value);
+    }
+    if (dateKey.present) {
+      map['date_key'] = Variable<String>(dateKey.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('GoalLogsCompanion(')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('goalId: $goalId, ')
+          ..write('dateKey: $dateKey, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $WorkDaysTable extends WorkDays
+    with TableInfo<$WorkDaysTable, WorkDayRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $WorkDaysTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _dateKeyMeta = const VerificationMeta(
+    'dateKey',
+  );
+  @override
+  late final GeneratedColumn<String> dateKey = GeneratedColumn<String>(
+    'date_key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _arrivedAtMeta = const VerificationMeta(
+    'arrivedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> arrivedAt = GeneratedColumn<DateTime>(
+    'arrived_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _leftAtMeta = const VerificationMeta('leftAt');
+  @override
+  late final GeneratedColumn<DateTime> leftAt = GeneratedColumn<DateTime>(
+    'left_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    dateKey,
+    arrivedAt,
+    leftAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'work_days';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<WorkDayRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    if (data.containsKey('date_key')) {
+      context.handle(
+        _dateKeyMeta,
+        dateKey.isAcceptableOrUnknown(data['date_key']!, _dateKeyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_dateKeyMeta);
+    }
+    if (data.containsKey('arrived_at')) {
+      context.handle(
+        _arrivedAtMeta,
+        arrivedAt.isAcceptableOrUnknown(data['arrived_at']!, _arrivedAtMeta),
+      );
+    }
+    if (data.containsKey('left_at')) {
+      context.handle(
+        _leftAtMeta,
+        leftAt.isAcceptableOrUnknown(data['left_at']!, _leftAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  WorkDayRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return WorkDayRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      dateKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}date_key'],
+      )!,
+      arrivedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}arrived_at'],
+      ),
+      leftAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}left_at'],
+      ),
+    );
+  }
+
+  @override
+  $WorkDaysTable createAlias(String alias) {
+    return $WorkDaysTable(attachedDatabase, alias);
+  }
+}
+
+class WorkDayRow extends DataClass implements Insertable<WorkDayRow> {
+  final String id;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final DateTime? deletedAt;
+
+  /// 'YYYY-MM-DD' (local calendar day). One live row per day.
+  final String dateKey;
+
+  /// UTC instant of arrival, or null.
+  final DateTime? arrivedAt;
+
+  /// UTC instant of departure, or null.
+  final DateTime? leftAt;
+  const WorkDayRow({
+    required this.id,
+    required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
+    required this.dateKey,
+    this.arrivedAt,
+    this.leftAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    map['date_key'] = Variable<String>(dateKey);
+    if (!nullToAbsent || arrivedAt != null) {
+      map['arrived_at'] = Variable<DateTime>(arrivedAt);
+    }
+    if (!nullToAbsent || leftAt != null) {
+      map['left_at'] = Variable<DateTime>(leftAt);
+    }
+    return map;
+  }
+
+  WorkDaysCompanion toCompanion(bool nullToAbsent) {
+    return WorkDaysCompanion(
+      id: Value(id),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      dateKey: Value(dateKey),
+      arrivedAt: arrivedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(arrivedAt),
+      leftAt: leftAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(leftAt),
+    );
+  }
+
+  factory WorkDayRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return WorkDayRow(
+      id: serializer.fromJson<String>(json['id']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+      dateKey: serializer.fromJson<String>(json['dateKey']),
+      arrivedAt: serializer.fromJson<DateTime?>(json['arrivedAt']),
+      leftAt: serializer.fromJson<DateTime?>(json['leftAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+      'dateKey': serializer.toJson<String>(dateKey),
+      'arrivedAt': serializer.toJson<DateTime?>(arrivedAt),
+      'leftAt': serializer.toJson<DateTime?>(leftAt),
+    };
+  }
+
+  WorkDayRow copyWith({
+    String? id,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    Value<DateTime?> deletedAt = const Value.absent(),
+    String? dateKey,
+    Value<DateTime?> arrivedAt = const Value.absent(),
+    Value<DateTime?> leftAt = const Value.absent(),
+  }) => WorkDayRow(
+    id: id ?? this.id,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    dateKey: dateKey ?? this.dateKey,
+    arrivedAt: arrivedAt.present ? arrivedAt.value : this.arrivedAt,
+    leftAt: leftAt.present ? leftAt.value : this.leftAt,
+  );
+  WorkDayRow copyWithCompanion(WorkDaysCompanion data) {
+    return WorkDayRow(
+      id: data.id.present ? data.id.value : this.id,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      dateKey: data.dateKey.present ? data.dateKey.value : this.dateKey,
+      arrivedAt: data.arrivedAt.present ? data.arrivedAt.value : this.arrivedAt,
+      leftAt: data.leftAt.present ? data.leftAt.value : this.leftAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('WorkDayRow(')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('dateKey: $dateKey, ')
+          ..write('arrivedAt: $arrivedAt, ')
+          ..write('leftAt: $leftAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    dateKey,
+    arrivedAt,
+    leftAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is WorkDayRow &&
+          other.id == this.id &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt &&
+          other.dateKey == this.dateKey &&
+          other.arrivedAt == this.arrivedAt &&
+          other.leftAt == this.leftAt);
+}
+
+class WorkDaysCompanion extends UpdateCompanion<WorkDayRow> {
+  final Value<String> id;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<DateTime?> deletedAt;
+  final Value<String> dateKey;
+  final Value<DateTime?> arrivedAt;
+  final Value<DateTime?> leftAt;
+  final Value<int> rowid;
+  const WorkDaysCompanion({
+    this.id = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.dateKey = const Value.absent(),
+    this.arrivedAt = const Value.absent(),
+    this.leftAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  WorkDaysCompanion.insert({
+    required String id,
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    this.deletedAt = const Value.absent(),
+    required String dateKey,
+    this.arrivedAt = const Value.absent(),
+    this.leftAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt),
+       dateKey = Value(dateKey);
+  static Insertable<WorkDayRow> custom({
+    Expression<String>? id,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<DateTime>? deletedAt,
+    Expression<String>? dateKey,
+    Expression<DateTime>? arrivedAt,
+    Expression<DateTime>? leftAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (dateKey != null) 'date_key': dateKey,
+      if (arrivedAt != null) 'arrived_at': arrivedAt,
+      if (leftAt != null) 'left_at': leftAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  WorkDaysCompanion copyWith({
+    Value<String>? id,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<DateTime?>? deletedAt,
+    Value<String>? dateKey,
+    Value<DateTime?>? arrivedAt,
+    Value<DateTime?>? leftAt,
+    Value<int>? rowid,
+  }) {
+    return WorkDaysCompanion(
+      id: id ?? this.id,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      dateKey: dateKey ?? this.dateKey,
+      arrivedAt: arrivedAt ?? this.arrivedAt,
+      leftAt: leftAt ?? this.leftAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (dateKey.present) {
+      map['date_key'] = Variable<String>(dateKey.value);
+    }
+    if (arrivedAt.present) {
+      map['arrived_at'] = Variable<DateTime>(arrivedAt.value);
+    }
+    if (leftAt.present) {
+      map['left_at'] = Variable<DateTime>(leftAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('WorkDaysCompanion(')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('dateKey: $dateKey, ')
+          ..write('arrivedAt: $arrivedAt, ')
+          ..write('leftAt: $leftAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -3955,6 +4888,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $MilestonesTable milestones = $MilestonesTable(this);
   late final $NotesTable notes = $NotesTable(this);
   late final $WeatherCacheTable weatherCache = $WeatherCacheTable(this);
+  late final $GoalLogsTable goalLogs = $GoalLogsTable(this);
+  late final $WorkDaysTable workDays = $WorkDaysTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -3967,6 +4902,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     milestones,
     notes,
     weatherCache,
+    goalLogs,
+    workDays,
   ];
   @override
   DriftDatabaseOptions get options =>
@@ -5664,6 +6601,7 @@ typedef $$WeatherCacheTableCreateCompanionBuilder =
       required bool isFallback,
       required String json,
       required DateTime fetchedAt,
+      Value<String?> cityName,
       Value<int> rowid,
     });
 typedef $$WeatherCacheTableUpdateCompanionBuilder =
@@ -5677,6 +6615,7 @@ typedef $$WeatherCacheTableUpdateCompanionBuilder =
       Value<bool> isFallback,
       Value<String> json,
       Value<DateTime> fetchedAt,
+      Value<String?> cityName,
       Value<int> rowid,
     });
 
@@ -5731,6 +6670,11 @@ class $$WeatherCacheTableFilterComposer
 
   ColumnFilters<DateTime> get fetchedAt => $composableBuilder(
     column: $table.fetchedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get cityName => $composableBuilder(
+    column: $table.cityName,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -5788,6 +6732,11 @@ class $$WeatherCacheTableOrderingComposer
     column: $table.fetchedAt,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get cityName => $composableBuilder(
+    column: $table.cityName,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$WeatherCacheTableAnnotationComposer
@@ -5827,6 +6776,9 @@ class $$WeatherCacheTableAnnotationComposer
 
   GeneratedColumn<DateTime> get fetchedAt =>
       $composableBuilder(column: $table.fetchedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get cityName =>
+      $composableBuilder(column: $table.cityName, builder: (column) => column);
 }
 
 class $$WeatherCacheTableTableManager
@@ -5869,6 +6821,7 @@ class $$WeatherCacheTableTableManager
                 Value<bool> isFallback = const Value.absent(),
                 Value<String> json = const Value.absent(),
                 Value<DateTime> fetchedAt = const Value.absent(),
+                Value<String?> cityName = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => WeatherCacheCompanion(
                 id: id,
@@ -5880,6 +6833,7 @@ class $$WeatherCacheTableTableManager
                 isFallback: isFallback,
                 json: json,
                 fetchedAt: fetchedAt,
+                cityName: cityName,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -5893,6 +6847,7 @@ class $$WeatherCacheTableTableManager
                 required bool isFallback,
                 required String json,
                 required DateTime fetchedAt,
+                Value<String?> cityName = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => WeatherCacheCompanion.insert(
                 id: id,
@@ -5904,6 +6859,7 @@ class $$WeatherCacheTableTableManager
                 isFallback: isFallback,
                 json: json,
                 fetchedAt: fetchedAt,
+                cityName: cityName,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -5940,6 +6896,471 @@ typedef $$WeatherCacheTableProcessedTableManager =
       WeatherCacheRow,
       PrefetchHooks Function()
     >;
+typedef $$GoalLogsTableCreateCompanionBuilder = GoalLogsCompanion Function({
+  required String id,
+  required DateTime createdAt,
+  required DateTime updatedAt,
+  Value<DateTime?> deletedAt,
+  required String goalId,
+  required String dateKey,
+  Value<int> rowid,
+});
+typedef $$GoalLogsTableUpdateCompanionBuilder = GoalLogsCompanion Function({
+  Value<String> id,
+  Value<DateTime> createdAt,
+  Value<DateTime> updatedAt,
+  Value<DateTime?> deletedAt,
+  Value<String> goalId,
+  Value<String> dateKey,
+  Value<int> rowid,
+});
+
+class $$GoalLogsTableFilterComposer
+    extends Composer<_$AppDatabase, $GoalLogsTable> {
+  $$GoalLogsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get goalId => $composableBuilder(
+    column: $table.goalId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get dateKey => $composableBuilder(
+    column: $table.dateKey,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$GoalLogsTableOrderingComposer
+    extends Composer<_$AppDatabase, $GoalLogsTable> {
+  $$GoalLogsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get goalId => $composableBuilder(
+    column: $table.goalId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get dateKey => $composableBuilder(
+    column: $table.dateKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$GoalLogsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $GoalLogsTable> {
+  $$GoalLogsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get goalId =>
+      $composableBuilder(column: $table.goalId, builder: (column) => column);
+
+  GeneratedColumn<String> get dateKey =>
+      $composableBuilder(column: $table.dateKey, builder: (column) => column);
+}
+
+class $$GoalLogsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $GoalLogsTable,
+          GoalLogRow,
+          $$GoalLogsTableFilterComposer,
+          $$GoalLogsTableOrderingComposer,
+          $$GoalLogsTableAnnotationComposer,
+          $$GoalLogsTableCreateCompanionBuilder,
+          $$GoalLogsTableUpdateCompanionBuilder,
+          (
+            GoalLogRow,
+            BaseReferences<_$AppDatabase, $GoalLogsTable, GoalLogRow>,
+          ),
+          GoalLogRow,
+          PrefetchHooks Function()
+        > {
+  $$GoalLogsTableTableManager(_$AppDatabase db, $GoalLogsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$GoalLogsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$GoalLogsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$GoalLogsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<String> goalId = const Value.absent(),
+                Value<String> dateKey = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => GoalLogsCompanion(
+                id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                goalId: goalId,
+                dateKey: dateKey,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required DateTime createdAt,
+                required DateTime updatedAt,
+                Value<DateTime?> deletedAt = const Value.absent(),
+                required String goalId,
+                required String dateKey,
+                Value<int> rowid = const Value.absent(),
+              }) => GoalLogsCompanion.insert(
+                id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                goalId: goalId,
+                dateKey: dateKey,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$GoalLogsTable, GoalLogRow>(table),
+                  BaseReferences<_$AppDatabase, $GoalLogsTable, GoalLogRow>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$GoalLogsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $GoalLogsTable,
+      GoalLogRow,
+      $$GoalLogsTableFilterComposer,
+      $$GoalLogsTableOrderingComposer,
+      $$GoalLogsTableAnnotationComposer,
+      $$GoalLogsTableCreateCompanionBuilder,
+      $$GoalLogsTableUpdateCompanionBuilder,
+      (GoalLogRow, BaseReferences<_$AppDatabase, $GoalLogsTable, GoalLogRow>),
+      GoalLogRow,
+      PrefetchHooks Function()
+    >;
+typedef $$WorkDaysTableCreateCompanionBuilder = WorkDaysCompanion Function({
+  required String id,
+  required DateTime createdAt,
+  required DateTime updatedAt,
+  Value<DateTime?> deletedAt,
+  required String dateKey,
+  Value<DateTime?> arrivedAt,
+  Value<DateTime?> leftAt,
+  Value<int> rowid,
+});
+typedef $$WorkDaysTableUpdateCompanionBuilder = WorkDaysCompanion Function({
+  Value<String> id,
+  Value<DateTime> createdAt,
+  Value<DateTime> updatedAt,
+  Value<DateTime?> deletedAt,
+  Value<String> dateKey,
+  Value<DateTime?> arrivedAt,
+  Value<DateTime?> leftAt,
+  Value<int> rowid,
+});
+
+class $$WorkDaysTableFilterComposer
+    extends Composer<_$AppDatabase, $WorkDaysTable> {
+  $$WorkDaysTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get dateKey => $composableBuilder(
+    column: $table.dateKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get arrivedAt => $composableBuilder(
+    column: $table.arrivedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get leftAt => $composableBuilder(
+    column: $table.leftAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$WorkDaysTableOrderingComposer
+    extends Composer<_$AppDatabase, $WorkDaysTable> {
+  $$WorkDaysTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get dateKey => $composableBuilder(
+    column: $table.dateKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get arrivedAt => $composableBuilder(
+    column: $table.arrivedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get leftAt => $composableBuilder(
+    column: $table.leftAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$WorkDaysTableAnnotationComposer
+    extends Composer<_$AppDatabase, $WorkDaysTable> {
+  $$WorkDaysTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get dateKey =>
+      $composableBuilder(column: $table.dateKey, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get arrivedAt =>
+      $composableBuilder(column: $table.arrivedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get leftAt =>
+      $composableBuilder(column: $table.leftAt, builder: (column) => column);
+}
+
+class $$WorkDaysTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $WorkDaysTable,
+          WorkDayRow,
+          $$WorkDaysTableFilterComposer,
+          $$WorkDaysTableOrderingComposer,
+          $$WorkDaysTableAnnotationComposer,
+          $$WorkDaysTableCreateCompanionBuilder,
+          $$WorkDaysTableUpdateCompanionBuilder,
+          (
+            WorkDayRow,
+            BaseReferences<_$AppDatabase, $WorkDaysTable, WorkDayRow>,
+          ),
+          WorkDayRow,
+          PrefetchHooks Function()
+        > {
+  $$WorkDaysTableTableManager(_$AppDatabase db, $WorkDaysTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$WorkDaysTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$WorkDaysTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$WorkDaysTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<String> dateKey = const Value.absent(),
+                Value<DateTime?> arrivedAt = const Value.absent(),
+                Value<DateTime?> leftAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => WorkDaysCompanion(
+                id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                dateKey: dateKey,
+                arrivedAt: arrivedAt,
+                leftAt: leftAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required DateTime createdAt,
+                required DateTime updatedAt,
+                Value<DateTime?> deletedAt = const Value.absent(),
+                required String dateKey,
+                Value<DateTime?> arrivedAt = const Value.absent(),
+                Value<DateTime?> leftAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => WorkDaysCompanion.insert(
+                id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                dateKey: dateKey,
+                arrivedAt: arrivedAt,
+                leftAt: leftAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$WorkDaysTable, WorkDayRow>(table),
+                  BaseReferences<_$AppDatabase, $WorkDaysTable, WorkDayRow>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$WorkDaysTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $WorkDaysTable,
+      WorkDayRow,
+      $$WorkDaysTableFilterComposer,
+      $$WorkDaysTableOrderingComposer,
+      $$WorkDaysTableAnnotationComposer,
+      $$WorkDaysTableCreateCompanionBuilder,
+      $$WorkDaysTableUpdateCompanionBuilder,
+      (WorkDayRow, BaseReferences<_$AppDatabase, $WorkDaysTable, WorkDayRow>),
+      WorkDayRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -5958,4 +7379,8 @@ class $AppDatabaseManager {
       $$NotesTableTableManager(_db, _db.notes);
   $$WeatherCacheTableTableManager get weatherCache =>
       $$WeatherCacheTableTableManager(_db, _db.weatherCache);
+  $$GoalLogsTableTableManager get goalLogs =>
+      $$GoalLogsTableTableManager(_db, _db.goalLogs);
+  $$WorkDaysTableTableManager get workDays =>
+      $$WorkDaysTableTableManager(_db, _db.workDays);
 }

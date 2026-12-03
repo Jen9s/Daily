@@ -112,6 +112,31 @@ class WeatherCache extends Table with SyncColumns {
   /// JSON-encoded WeatherData.
   TextColumn get json => text()();
   DateTimeColumn get fetchedAt => dateTime()();
+  /// Locality name from reverse geocoding; null for the fallback city.
+  TextColumn get cityName => text().nullable()();
+}
+
+@DataClassName('GoalLogRow')
+class GoalLogs extends Table with SyncColumns {
+  @override
+  String get tableName => 'goal_logs';
+
+  TextColumn get goalId => text()();
+  /// 'YYYY-MM-DD' (local calendar day of the check-in)
+  TextColumn get dateKey => text()();
+}
+
+@DataClassName('WorkDayRow')
+class WorkDays extends Table with SyncColumns {
+  @override
+  String get tableName => 'work_days';
+
+  /// 'YYYY-MM-DD' (local calendar day). One live row per day.
+  TextColumn get dateKey => text()();
+  /// UTC instant of arrival, or null.
+  DateTimeColumn get arrivedAt => dateTime().nullable()();
+  /// UTC instant of departure, or null.
+  DateTimeColumn get leftAt => dateTime().nullable()();
 }
 
 /// Stored values of Notes.linkedType.
@@ -122,7 +147,17 @@ abstract final class NoteLinkTypes {
 }
 
 @DriftDatabase(
-  tables: [Events, Habits, HabitLogs, Goals, Milestones, Notes, WeatherCache],
+  tables: [
+    Events,
+    Habits,
+    HabitLogs,
+    Goals,
+    Milestones,
+    Notes,
+    WeatherCache,
+    GoalLogs,
+    WorkDays,
+  ],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(driftDatabase(name: 'daily'));
@@ -130,8 +165,22 @@ class AppDatabase extends _$AppDatabase {
   /// For tests: pass an in-memory executor.
   AppDatabase.forTesting(super.executor);
 
+  /// v1: events, habits, habit_logs, goals, milestones, notes, weather_cache.
+  /// v2: + goal_logs, work_days, weather_cache.city_name.
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+    onCreate: (m) => m.createAll(),
+    onUpgrade: (m, from, to) async {
+      if (from < 2) {
+        await m.createTable(goalLogs);
+        await m.createTable(workDays);
+        await m.addColumn(weatherCache, weatherCache.cityName);
+      }
+    },
+  );
 
   /// Clears the link on every live note pointing at [linkedType]/[linkedId]
   /// (called when the linked event, habit or goal is soft-deleted).

@@ -3,12 +3,56 @@ import 'package:drift/drift.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/utils/ids.dart';
 import '../domain/goal.dart';
+import '../domain/goal_log.dart';
 import '../domain/goals_repository.dart';
 
 class DriftGoalsRepository implements GoalsRepository {
   DriftGoalsRepository(this._db);
 
   final AppDatabase _db;
+
+  @override
+  Stream<List<GoalLog>> watchGoalLogs() {
+    final query = _db.select(_db.goalLogs)
+      ..where((t) => t.deletedAt.isNull())
+      ..orderBy([
+        (t) => OrderingTerm.asc(t.dateKey),
+        (t) => OrderingTerm.asc(t.createdAt),
+      ]);
+    return query.watch().map((rows) => rows.map(_goalLogToDomain).toList(growable: false));
+  }
+
+  @override
+  Future<void> toggleGoalLog(String goalId, String dateKey) {
+    return _db.transaction(() async {
+      final goal = await (_db.select(_db.goals)
+            ..where((t) => t.id.equals(goalId) & t.deletedAt.isNull()))
+          .getSingleOrNull();
+      if (goal == null) return;
+
+      final now = nowUtc();
+      final existing = await (_db.select(_db.goalLogs)
+            ..where((t) =>
+                t.goalId.equals(goalId) &
+                t.dateKey.equals(dateKey) &
+                t.deletedAt.isNull()))
+          .getSingleOrNull();
+      if (existing != null) {
+        await (_db.update(_db.goalLogs)..where((t) => t.id.equals(existing.id)))
+            .write(GoalLogsCompanion(deletedAt: Value(now), updatedAt: Value(now)));
+      } else {
+        await _db.into(_db.goalLogs).insert(
+              GoalLogsCompanion.insert(
+                id: newId(),
+                createdAt: now,
+                updatedAt: now,
+                goalId: goalId,
+                dateKey: dateKey,
+              ),
+            );
+      }
+    });
+  }
 
   @override
   Stream<List<Goal>> watchAll() {
@@ -87,6 +131,9 @@ class DriftGoalsRepository implements GoalsRepository {
       await (_db.update(_db.milestones)
             ..where((t) => t.goalId.equals(id) & t.deletedAt.isNull()))
           .write(MilestonesCompanion(deletedAt: Value(now), updatedAt: Value(now)));
+      await (_db.update(_db.goalLogs)
+            ..where((t) => t.goalId.equals(id) & t.deletedAt.isNull()))
+          .write(GoalLogsCompanion(deletedAt: Value(now), updatedAt: Value(now)));
       await _db.clearNoteLinks(NoteLinkTypes.goal, id, now);
     });
   }
@@ -177,6 +224,17 @@ class DriftGoalsRepository implements GoalsRepository {
       done: r.done,
       deadline: r.deadline,
       sortOrder: r.sortOrder,
+      createdAt: r.createdAt.toUtc(),
+      updatedAt: r.updatedAt.toUtc(),
+      deletedAt: r.deletedAt?.toUtc(),
+    );
+  }
+
+  GoalLog _goalLogToDomain(GoalLogRow r) {
+    return GoalLog(
+      id: r.id,
+      goalId: r.goalId,
+      dateKey: r.dateKey,
       createdAt: r.createdAt.toUtc(),
       updatedAt: r.updatedAt.toUtc(),
       deletedAt: r.deletedAt?.toUtc(),

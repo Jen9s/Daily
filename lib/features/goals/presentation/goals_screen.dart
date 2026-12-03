@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
@@ -8,8 +10,12 @@ import '../../../core/utils/date_utils.dart';
 import '../../../core/widgets/common.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../habits/domain/habit.dart';
+import '../../habits/presentation/habit_icon.dart';
 import '../domain/goal.dart';
+import '../domain/goal_log.dart';
 import '../domain/goal_logic.dart';
+import 'check_circle_button.dart';
+import 'goal_checkins.dart';
 import 'goal_form.dart';
 
 /// Goals tab: big and small goal sections, each goal with progress and milestones.
@@ -47,6 +53,8 @@ class _GoalsScreenState extends ConsumerState<GoalsScreen> {
     final milestones = ref.watch(milestonesProvider).value ?? const <Milestone>[];
     final habits = ref.watch(habitsProvider).value ?? const <Habit>[];
     final logs = ref.watch(habitLogsProvider).value ?? const <HabitLog>[];
+    final checkins = ref.watch(goalLogsProvider).value ?? const <GoalLog>[];
+    final todayKey = ref.watch(todayKeyProvider);
     final locale = Localizations.localeOf(context).toString();
 
     // Forget drafts of goals that were deleted.
@@ -69,7 +77,7 @@ class _GoalsScreenState extends ConsumerState<GoalsScreen> {
           EmptyHint(l.goalsNoSection)
         else
           for (final goal in list)
-            _goalCard(goal, milestones, habits, logs, locale),
+            _goalCard(goal, milestones, habits, logs, checkins, todayKey, locale),
       ];
     }
 
@@ -95,11 +103,15 @@ class _GoalsScreenState extends ConsumerState<GoalsScreen> {
     List<Milestone> allMilestones,
     List<Habit> habits,
     List<HabitLog> logs,
+    List<GoalLog> checkins,
+    String todayKey,
     String locale,
   ) {
     final l = AppLocalizations.of(context);
     final palette = context.palette;
     final textTheme = Theme.of(context).textTheme;
+    final doneToday = isGoalDoneOn(goal.id, todayKey, checkins);
+    final checkinCount = goalCheckinDays(goal.id, checkins);
 
     final ms = allMilestones.where((m) => m.goalId == goal.id).toList()
       ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
@@ -116,6 +128,7 @@ class _GoalsScreenState extends ConsumerState<GoalsScreen> {
         : l.goalsDeadline(_formatDate(goal.deadline!, locale));
 
     String? habitLine;
+    Habit? linkedHabit;
     if (goal.mode == GoalMode.habit) {
       Habit? habit;
       for (final h in habits) {
@@ -128,7 +141,8 @@ class _GoalsScreenState extends ConsumerState<GoalsScreen> {
           for (final log in logs)
             if (log.habitId == habit.id && log.deletedAt == null) log.dateKey,
         }.length;
-        habitLine = '${habit.icon} ${habit.name} · '
+        linkedHabit = habit;
+        habitLine = '${habit.name} · '
             '${l.goalsHabitProgress('$doneDays', '${goal.target ?? 0}')}';
       }
     }
@@ -169,13 +183,47 @@ class _GoalsScreenState extends ConsumerState<GoalsScreen> {
           DailyProgressBar(percent: progress),
           if (habitLine != null) ...[
             const SizedBox(height: 8),
-            Text(
-              habitLine,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(color: palette.muted, fontSize: 13, fontWeight: FontWeight.w600),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                if (linkedHabit != null) ...[
+                  HabitIcon(icon: linkedHabit.icon, size: 18),
+                  const SizedBox(width: 6),
+                ],
+                Expanded(
+                  child: Text(
+                    habitLine,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(color: palette.muted, fontSize: 13, fontWeight: FontWeight.w600),
+                  ),
+                ),
+              ],
             ),
           ],
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              CheckCircleButton(
+                done: doneToday,
+                tooltip: l.goalsDoneToday,
+                onTap: () => ref.read(goalsRepositoryProvider).toggleGoalLog(goal.id, todayKey),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(l.goalsDoneToday, style: textTheme.titleSmall),
+                    Text(
+                      l.goalsCheckins(checkinCount),
+                      style: TextStyle(color: palette.muted, fontSize: 13, fontWeight: FontWeight.w600),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
           if (showMilestones) ...[
             const Divider(height: 26),
             _milestonesBlock(goal, ms),
@@ -329,6 +377,11 @@ class _GoalsScreenState extends ConsumerState<GoalsScreen> {
     final deadline = _milestoneDeadlines[goalId];
     controller.clear();
     setState(() => _milestoneDeadlines.remove(goalId));
+    // Deadline reminders need the notification permission; asked at point of use,
+    // without blocking the save.
+    if (deadline != null) {
+      unawaited(ref.read(notificationServiceProvider).requestPermission());
+    }
     await ref.read(goalsRepositoryProvider).addMilestone(
           goalId: goalId,
           title: title,

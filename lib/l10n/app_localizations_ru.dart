@@ -10,6 +10,95 @@ class AppLocalizationsRu extends AppLocalizations {
   AppLocalizationsRu([String locale = 'ru']) : super(locale);
 
   @override
+  String durationHM(int h, int m) {
+    return '$h ч $m мин';
+  }
+
+  @override
+  String durationM(int m) {
+    return '$m мин';
+  }
+
+  @override
+  String goalsCheckins(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Отмечено $n дня',
+      many: 'Отмечено $n дней',
+      few: 'Отмечено $n дня',
+      one: 'Отмечен $n день',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get goalsDoneToday => 'Сделано сегодня';
+
+  @override
+  String get workArrive => 'Я на работе';
+
+  @override
+  String workArrivedAt(String time) {
+    return 'Пришёл в $time';
+  }
+
+  @override
+  String get workEditTime => 'Изменить время';
+
+  @override
+  String get workExact => 'Ровно по графику';
+
+  @override
+  String get workLeave => 'Ухожу';
+
+  @override
+  String workLeaveAt(String time) {
+    return 'Уход в $time';
+  }
+
+  @override
+  String workLeftAt(String time) {
+    return 'Ушёл в $time';
+  }
+
+  @override
+  String get workLogAnyway => 'Всё равно отметить';
+
+  @override
+  String get workLunchNote => 'С учётом обеда 45 мин';
+
+  @override
+  String workOvertime(String duration) {
+    return '+$duration переработка';
+  }
+
+  @override
+  String get workResetConfirm => 'Очистить время работы за этот день?';
+
+  @override
+  String get workResetDay => 'Сбросить день';
+
+  @override
+  String get workTitle => 'Рабочий день';
+
+  @override
+  String workUndertime(String duration) {
+    return 'не хватает $duration';
+  }
+
+  @override
+  String get workUndoLeave => 'Отменить уход';
+
+  @override
+  String get workWeekend => 'Выходной 🎉';
+
+  @override
+  String workWorked(String duration) {
+    return 'Отработано $duration';
+  }
+
+  @override
   String get commonClear => 'Очистить';
 
   @override
@@ -46,7 +135,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get calToday => 'Сегодня';
 
   @override
-  String get cityDefault => 'Лос-Анджелес';
+  String get cityDefault => 'Минск';
 
   @override
   String get commonAdd => 'Добавить';
@@ -332,6 +421,24 @@ class AppLocalizationsRu extends AppLocalizations {
   String get notesTitle => 'Заголовок (необязательно)';
 
   @override
+  String get notifChannelDeadlines => 'Сроки';
+
+  @override
+  String notifDeadlineBody(String date) {
+    return 'Срок $date';
+  }
+
+  @override
+  String notifDeadlineTomorrow(String title) {
+    return 'Завтра срок: $title';
+  }
+
+  @override
+  String notifDeadlineWeek(String title) {
+    return 'Через неделю срок: $title';
+  }
+
+  @override
   String get quickDone => 'Готово';
 
   @override
@@ -451,6 +558,11 @@ class AppLocalizationsRu extends AppLocalizations {
       one: '$n день',
     );
     return '$_temp0';
+  }
+
+  @override
+  String weatherCity(String city) {
+    return 'Погода · $city';
   }
 
   @override

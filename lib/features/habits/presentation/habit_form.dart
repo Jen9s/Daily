@@ -7,8 +7,13 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/common.dart';
 import '../../../l10n/app_localizations.dart';
 import '../domain/habit.dart';
+import 'habit_icon.dart';
 
-const _emojiPicks = ['📖', '🏃', '💧', '🧘', '🥗', '💤', '🎸', '✍️', '🚶', '💊', '🧹', '🌱'];
+const _iconPicks = [
+  '📖', '🏃', '💧', '🧘', '🥗', '💤', '🎸', '✍️', '🚶', '💊', '🧹', '🌱', //
+  '⚽', '🏀', '🏋️', '🚴', '🏊', // sports
+  '🎮', '🕹️', habitIconCs2, // gaming, CS2
+];
 const _defaultIcon = '✅';
 
 /// Opens the add form, or the edit form when [habit] is given.
@@ -31,6 +36,9 @@ class _HabitFormState extends ConsumerState<HabitForm> {
   late final TextEditingController _icon;
   late ScheduleType _schedule;
 
+  /// True when the CS2 badge chip is the selected icon (the text field stays empty).
+  bool _cs2 = false;
+
   /// Selected weekdays, 1 = Monday ... 7 = Sunday.
   late Set<int> _weekdays;
   bool _nameError = false;
@@ -40,8 +48,9 @@ class _HabitFormState extends ConsumerState<HabitForm> {
   void initState() {
     super.initState();
     final h = widget.habit;
+    _cs2 = h?.icon == habitIconCs2;
     _name = TextEditingController(text: h?.name ?? '');
-    _icon = TextEditingController(text: h?.icon ?? '');
+    _icon = TextEditingController(text: _cs2 ? '' : (h?.icon ?? ''));
     _schedule = h?.scheduleType ?? ScheduleType.daily;
     _weekdays = {...(h?.weekdays ?? const <int>[])};
   }
@@ -66,7 +75,7 @@ class _HabitFormState extends ConsumerState<HabitForm> {
     if (nameBad || daysBad) return;
 
     final typedIcon = _icon.text.trim();
-    final icon = typedIcon.isEmpty ? _defaultIcon : typedIcon;
+    final icon = _cs2 ? habitIconCs2 : (typedIcon.isEmpty ? _defaultIcon : typedIcon);
     final repo = ref.read(habitsRepositoryProvider);
     final habit = widget.habit;
     if (habit == null) {
@@ -99,7 +108,13 @@ class _HabitFormState extends ConsumerState<HabitForm> {
   }
 
   void _pickEmoji(String emoji) {
+    setState(() => _cs2 = false);
     _icon.value = TextEditingValue(text: emoji, selection: TextSelection.collapsed(offset: emoji.length));
+  }
+
+  void _pickCs2() {
+    setState(() => _cs2 = true);
+    _icon.clear();
   }
 
   @override
@@ -135,6 +150,9 @@ class _HabitFormState extends ConsumerState<HabitForm> {
           buildCounter: (_, {required currentLength, required isFocused, maxLength}) => null,
           style: const TextStyle(fontSize: 22),
           decoration: InputDecoration(labelText: l.habitsIcon, hintText: _defaultIcon),
+          onChanged: (v) {
+            if (_cs2 && v.isNotEmpty) setState(() => _cs2 = false);
+          },
         ),
         const SizedBox(height: 10),
         ValueListenableBuilder<TextEditingValue>(
@@ -143,14 +161,14 @@ class _HabitFormState extends ConsumerState<HabitForm> {
             spacing: 8,
             runSpacing: 8,
             children: [
-              for (final emoji in _emojiPicks)
+              for (final emoji in _iconPicks)
                 _EmojiPick(
                   emoji: emoji,
-                  selected: value.text == emoji,
+                  selected: emoji == habitIconCs2 ? _cs2 : (!_cs2 && value.text == emoji),
                   accent: palette.accent,
                   accentSoft: palette.accentSoft,
                   outline: scheme.outlineVariant,
-                  onTap: () => _pickEmoji(emoji),
+                  onTap: emoji == habitIconCs2 ? _pickCs2 : () => _pickEmoji(emoji),
                 ),
             ],
           ),
@@ -246,7 +264,7 @@ class _EmojiPick extends StatelessWidget {
           color: selected ? accentSoft : Colors.transparent,
           border: Border.all(color: selected ? accent : outline, width: selected ? 2 : 1),
         ),
-        child: Text(emoji, style: const TextStyle(fontSize: 20)),
+        child: HabitIcon(icon: emoji, size: emoji == habitIconCs2 ? 26 : 20),
       ),
     );
   }

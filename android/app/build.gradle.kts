@@ -12,7 +12,9 @@ val keyProperties = Properties().apply {
     val f = rootProject.file("key.properties")
     if (f.exists()) f.inputStream().use { load(it) }
 }
-val hasReleaseKey = keyProperties.getProperty("storeFile") != null
+// Set DAILY_DEBUG_SIGNING=1 to sign a release build with the debug key, e.g. to update the
+// developer's own phone that still has the original debug-signed install (keeps its data).
+val hasReleaseKey = keyProperties.getProperty("storeFile") != null && System.getenv("DAILY_DEBUG_SIGNING") != "1"
 
 android {
     namespace = "com.daily.daily"

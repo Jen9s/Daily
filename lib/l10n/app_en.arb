@@ -1,5 +1,92 @@
 {
   "@@locale": "en",
+  "durationHM": "{h} h {m} min",
+  "@durationHM": {
+    "placeholders": {
+      "h": {
+        "type": "int"
+      },
+      "m": {
+        "type": "int"
+      }
+    }
+  },
+  "durationM": "{m} min",
+  "@durationM": {
+    "placeholders": {
+      "m": {
+        "type": "int"
+      }
+    }
+  },
+  "goalsCheckins": "{n, plural, one{Marked {n} day} other{Marked {n} days}}",
+  "@goalsCheckins": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "goalsDoneToday": "Done today",
+  "workArrive": "I'm at work",
+  "workArrivedAt": "Arrived {time}",
+  "@workArrivedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "workEditTime": "Change time",
+  "workExact": "Exactly on time",
+  "workLeave": "I'm leaving",
+  "workLeaveAt": "Leave at {time}",
+  "@workLeaveAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "workLeftAt": "Left at {time}",
+  "@workLeftAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "workLogAnyway": "Log anyway",
+  "workLunchNote": "Includes a 45-min lunch break",
+  "workOvertime": "+{duration} overtime",
+  "@workOvertime": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "workResetConfirm": "Clear this day's work times?",
+  "workResetDay": "Reset day",
+  "workTitle": "Work day",
+  "workUndertime": "{duration} short",
+  "@workUndertime": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "workUndoLeave": "Undo leave",
+  "workWeekend": "Day off 🎉",
+  "workWorked": "Worked {duration}",
+  "@workWorked": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
   "commonClear": "Clear",
   "eventTitleRequired": "Enter a title.",
   "notesClear": "Clear search",
@@ -164,6 +251,31 @@
   "notesNoResults": "No notes match your search.",
   "notesSearch": "Search notes",
   "notesTitle": "Title (optional)",
+  "notifChannelDeadlines": "Deadlines",
+  "notifDeadlineBody": "Due {date}",
+  "@notifDeadlineBody": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "notifDeadlineTomorrow": "Tomorrow is the deadline: {title}",
+  "@notifDeadlineTomorrow": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "notifDeadlineWeek": "In a week: {title}",
+  "@notifDeadlineWeek": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "quickDone": "Done",
   "quickIdle": "Saves as you type",
   "quickPlaceholder": "Type a thought…",
@@ -205,6 +317,14 @@
     "placeholders": {
       "n": {
         "type": "int"
+      }
+    }
+  },
+  "weatherCity": "Weather · {city}",
+  "@weatherCity": {
+    "placeholders": {
+      "city": {
+        "type": "String"
       }
     }
   },

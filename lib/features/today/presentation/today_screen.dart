@@ -10,10 +10,15 @@ import '../../../l10n/app_localizations.dart';
 import '../../calendar/domain/event.dart';
 import '../../calendar/presentation/agenda.dart';
 import '../../goals/domain/goal.dart';
+import '../../goals/domain/goal_log.dart';
 import '../../goals/domain/goal_logic.dart';
+import '../../goals/presentation/check_circle_button.dart';
+import '../../goals/presentation/goal_checkins.dart';
 import '../../habits/domain/habit.dart';
 import '../../habits/domain/habit_logic.dart';
+import '../../habits/presentation/habit_icon.dart';
 import '../../weather/presentation/weather_card.dart';
+import '../../work/presentation/work_card.dart';
 
 // ---------------------------------------------------------------------------
 // Pure logic (no widgets).
@@ -87,6 +92,7 @@ class TodayScreen extends ConsumerWidget {
     final milestones = ref.watch(milestonesProvider).value ?? const <Milestone>[];
     final habits = ref.watch(habitsProvider).value ?? const <Habit>[];
     final logs = ref.watch(habitLogsProvider).value ?? const <HabitLog>[];
+    final checkins = ref.watch(goalLogsProvider).value ?? const <GoalLog>[];
 
     final greeting = greetingFor(l, dayPartForHour(now.hour));
     final dateText = capitalizeFirst(DateFormat('EEEE, d MMMM', locale).format(today));
@@ -117,6 +123,7 @@ class TodayScreen extends ConsumerWidget {
               ],
             ),
           ),
+          const WorkCard(),
           const WeatherCard(),
           SectionCard(
             title: l.todayAgenda,
@@ -150,17 +157,31 @@ class TodayScreen extends ConsumerWidget {
                       for (final item in topGoals)
                         Padding(
                           padding: const EdgeInsets.symmetric(vertical: 8),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                          child: Row(
                             children: [
-                              Text(
-                                item.goal.title,
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                                style: Theme.of(context).textTheme.titleSmall,
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                                  children: [
+                                    Text(
+                                      item.goal.title,
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: Theme.of(context).textTheme.titleSmall,
+                                    ),
+                                    const SizedBox(height: 6),
+                                    DailyProgressBar(percent: item.progress),
+                                  ],
+                                ),
                               ),
-                              const SizedBox(height: 6),
-                              DailyProgressBar(percent: item.progress),
+                              const SizedBox(width: 12),
+                              CheckCircleButton(
+                                done: isGoalDoneOn(item.goal.id, todayKey, checkins),
+                                tooltip: l.goalsDoneToday,
+                                onTap: () => ref
+                                    .read(goalsRepositoryProvider)
+                                    .toggleGoalLog(item.goal.id, todayKey),
+                              ),
                             ],
                           ),
                         ),
@@ -199,14 +220,14 @@ class _HabitRow extends ConsumerWidget {
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Row(
         children: [
-          _CheckButton(
+          CheckCircleButton(
             done: done,
             tooltip: l.habitsToggleDay(dateText),
             onTap: () => ref.read(habitsRepositoryProvider).toggleLog(habit.id, todayKey),
           ),
           const SizedBox(width: 12),
           if (habit.icon.isNotEmpty) ...[
-            Text(habit.icon, style: const TextStyle(fontSize: 20)),
+            HabitIcon(icon: habit.icon, size: 20),
             const SizedBox(width: 10),
           ],
           Expanded(
@@ -227,56 +248,6 @@ class _HabitRow extends ConsumerWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-/// Round check button: terracotta fill when done, animated.
-class _CheckButton extends StatelessWidget {
-  const _CheckButton({required this.done, required this.tooltip, required this.onTap});
-
-  final bool done;
-  final String tooltip;
-  final Future<void> Function() onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final p = context.palette;
-    final borderColor = done ? p.accent : scheme.outline;
-
-    return Semantics(
-      button: true,
-      checked: done,
-      child: Tooltip(
-        message: tooltip,
-        child: Material(
-          color: Colors.transparent,
-          shape: const CircleBorder(),
-          child: InkWell(
-            customBorder: const CircleBorder(),
-            onTap: onTap,
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 200),
-              curve: Curves.easeOut,
-              width: 34,
-              height: 34,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: done ? p.accent : Colors.transparent,
-                border: Border.all(color: borderColor, width: 2),
-              ),
-              child: Center(
-                child: AnimatedOpacity(
-                  duration: const Duration(milliseconds: 200),
-                  opacity: done ? 1 : 0,
-                  child: Icon(Icons.check_rounded, size: 18, color: p.onAccent),
-                ),
-              ),
-            ),
-          ),
-        ),
       ),
     );
   }

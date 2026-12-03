@@ -3,32 +3,41 @@ import 'dart:convert';
 
 import 'package:dio/dio.dart';
 import 'package:drift/drift.dart';
+import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:material_ui/material_ui.dart' show Locale;
 
 import '../../../core/database/app_database.dart';
 import '../../../core/utils/ids.dart';
 import '../domain/weather_data.dart';
 import '../domain/weather_repository.dart';
 
+/// Device location as returned by [OpenMeteoWeatherRepository]'s locate function.
+typedef DeviceCoords = ({double lat, double lon});
+
 /// Port of prototype/js/weather.js (location, Open-Meteo fetch, 30-minute cache).
-/// Location via geolocator; falls back to Los Angeles with isFallback=true.
+/// Location via geolocator; falls back to [WeatherFallback] with isFallback=true.
 class OpenMeteoWeatherRepository implements WeatherRepository {
   OpenMeteoWeatherRepository(
     this._db, {
     Dio? dio,
-    Future<({double lat, double lon})?> Function()? locate,
+    Future<DeviceCoords?> Function()? locate,
+    Future<String?> Function(double lat, double lon, String languageCode)?
+    reverseGeocode,
   }) : _dio = dio ?? _createDio(),
-       _locate = locate ?? _defaultLocate;
+       _locate = locate ?? _defaultLocate,
+       _reverseGeocode = reverseGeocode ?? _defaultReverseGeocode;
 
   static const String _forecastUrl = 'https://api.open-meteo.com/v1/forecast';
-  static const double _fallbackLat = 34.05; // Los Angeles
-  static const double _fallbackLon = -118.24;
   static const Duration _locationTimeout = Duration(seconds: 8);
+  static const Duration _geocodeTimeout = Duration(seconds: 5);
   static const Duration _requestTimeout = Duration(seconds: 10);
 
   final AppDatabase _db;
   final Dio _dio;
-  final Future<({double lat, double lon})?> Function() _locate;
+  final Future<DeviceCoords?> Function() _locate;
+  final Future<String?> Function(double lat, double lon, String languageCode)
+  _reverseGeocode;
 
   Future<WeatherResult>? _inFlight;
 
@@ -36,9 +45,13 @@ class OpenMeteoWeatherRepository implements WeatherRepository {
   void close() => _dio.close();
 
   @override
-  Future<WeatherResult> get({bool force = false}) {
+  Future<WeatherResult> get({
+    bool force = false,
+    required WeatherFallback fallback,
+    String languageCode = 'en',
+  }) {
     if (!force && _inFlight != null) return _inFlight!;
-    final request = _load(force);
+    final request = _load(force, fallback, languageCode);
     _inFlight = request;
     unawaited(
       request.whenComplete(() {
@@ -48,7 +61,11 @@ class OpenMeteoWeatherRepository implements WeatherRepository {
     return request;
   }
 
-  Future<WeatherResult> _load(bool force) async {
+  Future<WeatherResult> _load(
+    bool force,
+    WeatherFallback fallback,
+    String languageCode,
+  ) async {
     try {
       final cached = await _readCache();
       final isFresh =
@@ -56,34 +73,51 @@ class OpenMeteoWeatherRepository implements WeatherRepository {
           DateTime.now().toUtc().difference(cached.fetchedAt) < weatherCacheTtl;
 
       // A fresh cache for a real location is always reused. A fresh cache that
-      // came from the fallback city is reused only if the device location is
-      // still unavailable.
+      // came from a fallback city is reused only if the fallback for the current
+      // language is still the same city (same coordinates).
       if (!force && cached != null && isFresh && !cached.isFallback) {
         return _cachedResult(cached, offline: false);
       }
 
-      final loc = await _resolveLocation();
-      if (!force && cached != null && isFresh && loc.isFallback) {
+      final loc = await _resolveLocation(fallback);
+      if (!force &&
+          cached != null &&
+          isFresh &&
+          loc.isFallback &&
+          _sameCoords(cached.lat, cached.lon, loc.lat, loc.lon)) {
         return _cachedResult(cached, offline: false);
       }
 
       try {
         final data = await _fetch(loc.lat, loc.lon);
         final fetchedAt = nowUtc();
+        final cityName = loc.isFallback
+            ? null
+            : await _cityNameFor(loc.lat, loc.lon, languageCode);
         await _writeCache(
           data: data,
           fetchedAt: fetchedAt,
           lat: loc.lat,
           lon: loc.lon,
           isFallback: loc.isFallback,
+          cityName: cityName,
         );
         return WeatherResult(
           data: data,
           fetchedAt: fetchedAt,
+          cityName: cityName,
           isFallback: loc.isFallback,
         );
       } catch (e) {
-        if (cached != null) return _cachedResult(cached, offline: true);
+        // Offline: a cache from a real location is always fine to show. A fallback
+        // city cache is shown only while we're still on that same fallback city —
+        // never as if it were the device's real location.
+        if (cached != null &&
+            (!cached.isFallback ||
+                (loc.isFallback &&
+                    _sameCoords(cached.lat, cached.lon, loc.lat, loc.lon)))) {
+          return _cachedResult(cached, offline: true);
+        }
         return WeatherResult(error: e, isFallback: loc.isFallback);
       }
     } catch (e) {
@@ -95,22 +129,37 @@ class OpenMeteoWeatherRepository implements WeatherRepository {
     return WeatherResult(
       data: c.data,
       fetchedAt: c.fetchedAt,
+      cityName: c.cityName,
       isFallback: c.isFallback,
       isOffline: offline,
     );
   }
 
-  /// Device location, or the default city if unavailable or slow. Never throws.
-  Future<({double lat, double lon, bool isFallback})> _resolveLocation() async {
+  /// Device location, or the fallback city if unavailable or slow. Never throws.
+  Future<({double lat, double lon, bool isFallback})> _resolveLocation(
+    WeatherFallback fallback,
+  ) async {
     try {
       final loc = await _locate().timeout(_locationTimeout);
       if (loc != null) {
         return (lat: loc.lat, lon: loc.lon, isFallback: false);
       }
     } catch (_) {
-      // Fall through to the default city.
+      // Fall through to the fallback city.
     }
-    return (lat: _fallbackLat, lon: _fallbackLon, isFallback: true);
+    return (lat: fallback.lat, lon: fallback.lon, isFallback: true);
+  }
+
+  /// Locality name for a real location. Null on failure or timeout. Never throws.
+  Future<String?> _cityNameFor(double lat, double lon, String languageCode) async {
+    try {
+      final name = await _reverseGeocode(lat, lon, languageCode)
+          .timeout(_geocodeTimeout);
+      final trimmed = name?.trim();
+      return (trimmed == null || trimmed.isEmpty) ? null : trimmed;
+    } catch (_) {
+      return null;
+    }
   }
 
   Future<WeatherData> _fetch(double lat, double lon) async {
@@ -143,6 +192,9 @@ class OpenMeteoWeatherRepository implements WeatherRepository {
         data: data,
         fetchedAt: row.fetchedAt.toUtc(),
         isFallback: row.isFallback,
+        lat: row.lat,
+        lon: row.lon,
+        cityName: row.cityName,
       );
     } catch (_) {
       // Unreadable cache entry: treat as no cache.
@@ -156,6 +208,7 @@ class OpenMeteoWeatherRepository implements WeatherRepository {
     required double lat,
     required double lon,
     required bool isFallback,
+    required String? cityName,
   }) async {
     final json = jsonEncode(_encodeData(data));
     final query = _db.select(_db.weatherCache)
@@ -171,6 +224,7 @@ class OpenMeteoWeatherRepository implements WeatherRepository {
           isFallback: Value(isFallback),
           json: Value(json),
           fetchedAt: Value(fetchedAt),
+          cityName: Value<String?>(cityName),
           updatedAt: Value(fetchedAt),
         ),
       );
@@ -185,22 +239,32 @@ class OpenMeteoWeatherRepository implements WeatherRepository {
               isFallback: isFallback,
               json: json,
               fetchedAt: fetchedAt,
+              cityName: Value<String?>(cityName),
             ),
           );
     }
   }
 }
 
+bool _sameCoords(double aLat, double aLon, double bLat, double bLon) =>
+    (aLat - bLat).abs() < 1e-9 && (aLon - bLon).abs() < 1e-9;
+
 class _CachedWeather {
   const _CachedWeather({
     required this.data,
     required this.fetchedAt,
     required this.isFallback,
+    required this.lat,
+    required this.lon,
+    required this.cityName,
   });
 
   final WeatherData data;
   final DateTime fetchedAt;
   final bool isFallback;
+  final double lat;
+  final double lon;
+  final String? cityName;
 }
 
 Dio _createDio() => Dio(
@@ -212,7 +276,7 @@ Dio _createDio() => Dio(
 );
 
 /// Checks and requests permission at call time. Null when unavailable or denied.
-Future<({double lat, double lon})?> _defaultLocate() async {
+Future<DeviceCoords?> _defaultLocate() async {
   if (!await Geolocator.isLocationServiceEnabled()) return null;
   var permission = await Geolocator.checkPermission();
   if (permission == LocationPermission.denied) {
@@ -229,6 +293,22 @@ Future<({double lat, double lon})?> _defaultLocate() async {
     ),
   );
   return (lat: _round4(pos.latitude), lon: _round4(pos.longitude));
+}
+
+/// Locality (or the nearest broader name) for coordinates, in [languageCode].
+Future<String?> _defaultReverseGeocode(
+  double lat,
+  double lon,
+  String languageCode,
+) async {
+  final places = await Geocoding().placemarkFromCoordinates(
+    lat,
+    lon,
+    locale: Locale(languageCode),
+  );
+  if (places.isEmpty) return null;
+  final p = places.first;
+  return p.locality ?? p.subAdministrativeArea ?? p.administrativeArea;
 }
 
 double _round4(double n) => (n * 10000).round() / 10000;
