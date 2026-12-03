@@ -10,10 +10,9 @@ import '../../../l10n/app_localizations.dart';
 import '../../calendar/domain/event.dart';
 import '../../calendar/presentation/agenda.dart';
 import '../../goals/domain/goal.dart';
-import '../../goals/domain/goal_log.dart';
 import '../../goals/domain/goal_logic.dart';
 import '../../goals/presentation/check_circle_button.dart';
-import '../../goals/presentation/goal_checkins.dart';
+import 'today_goal_tile.dart';
 import '../../habits/domain/habit.dart';
 import '../../habits/domain/habit_logic.dart';
 import '../../habits/presentation/habit_icon.dart';
@@ -92,7 +91,6 @@ class TodayScreen extends ConsumerWidget {
     final milestones = ref.watch(milestonesProvider).value ?? const <Milestone>[];
     final habits = ref.watch(habitsProvider).value ?? const <Habit>[];
     final logs = ref.watch(habitLogsProvider).value ?? const <HabitLog>[];
-    final checkins = ref.watch(goalLogsProvider).value ?? const <GoalLog>[];
 
     final greeting = greetingFor(l, dayPartForHour(now.hour));
     final dateText = capitalizeFirst(DateFormat('EEEE, d MMMM', locale).format(today));
@@ -105,7 +103,7 @@ class TodayScreen extends ConsumerWidget {
       milestones: milestones,
     );
     final dueHabits = habitsDueOn(habits, todayKey);
-    final topGoals = topActiveGoals(goals, milestones, logs);
+    final topGoals = topActiveGoals(goals, milestones, logs, limit: 1000); // all unfinished goals
 
     return RefreshIndicator(
       onRefresh: () => refreshWeather(ref),
@@ -151,40 +149,21 @@ class TodayScreen extends ConsumerWidget {
             title: l.todayGoals,
             child: topGoals.isEmpty
                 ? EmptyHint(l.todayGoalsEmpty)
+                // Every unfinished goal, with controls to move it forward (no editing here).
                 : Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      for (final item in topGoals)
-                        Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 8),
-                          child: Row(
-                            children: [
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                                  children: [
-                                    Text(
-                                      item.goal.title,
-                                      maxLines: 2,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: Theme.of(context).textTheme.titleSmall,
-                                    ),
-                                    const SizedBox(height: 6),
-                                    DailyProgressBar(percent: item.progress),
-                                  ],
-                                ),
-                              ),
-                              const SizedBox(width: 12),
-                              CheckCircleButton(
-                                done: isGoalDoneOn(item.goal.id, todayKey, checkins),
-                                tooltip: l.goalsDoneToday,
-                                onTap: () => ref
-                                    .read(goalsRepositoryProvider)
-                                    .toggleGoalLog(item.goal.id, todayKey),
-                              ),
-                            ],
-                          ),
+                      for (final (i, item) in topGoals.indexed) ...[
+                        if (i > 0) const Divider(height: 8),
+                        TodayGoalTile(
+                          key: ValueKey(item.goal.id),
+                          goal: item.goal,
+                          progress: item.progress,
+                          milestones: [for (final m in milestones) if (m.goalId == item.goal.id) m],
+                          habits: habits,
+                          logs: logs,
                         ),
+                      ],
                     ],
                   ),
           ),

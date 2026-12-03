@@ -1,5 +1,56 @@
 {
   "@@locale": "en",
+  "goalsComplete": "Done",
+  "workStepAway": "Step away",
+  "workBack": "I'm back",
+  "workAwaySince": "Away since {time}",
+  "@workAwaySince": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "workAwayFor": "Away {duration}",
+  "@workAwayFor": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "workAwayTotal": "Away in total: {duration}",
+  "@workAwayTotal": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "workBreaksTitle": "Breaks",
+  "workBreaksEmpty": "No breaks today",
+  "workBreakItem": "{from}–{to} · away {duration}",
+  "@workBreakItem": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      },
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "workBreakOpen": "{from} – …",
+  "@workBreakOpen": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      }
+    }
+  },
   "durationHM": "{h} h {m} min",
   "@durationHM": {
     "placeholders": {

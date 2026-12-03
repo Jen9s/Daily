@@ -34,9 +34,11 @@
 ## Features
 
 - **📅 Calendar & schedule** — events, meetings, birthdays, classes and reminders with daily / weekly / monthly / yearly repeats. Month view that starts on Monday, gentle animated day selection, and a day card with everything planned.
-- **✅ Habits** — daily or chosen-weekday habits, a 7-day check row, current and best streaks ("🔥 5 days").
-- **🎯 Goals** — big and small goals with milestones. Track progress by hand, by milestones, or automatically from a linked habit ("Run 20 times" fills up as you log runs).
-- **🌤 Weather** — current conditions and a 5-day forecast for your location (Los Angeles if location is off), cached so it still shows offline.
+- **✅ Habits** — daily or chosen-weekday habits, a Monday-to-Sunday check row for the current week, current and best streaks ("🔥 5 days"). Icons include sports, gaming and a CS2 badge.
+- **🎯 Goals** — big and small goals with milestones and a daily "Done today" check-in — on the Goals screen and on Today, where a tap opens the goal for editing. Track progress by hand, by milestones, or automatically from a linked habit ("Run 20 times" fills up as you log runs).
+- **⏰ Deadline reminders** — notifications 7 days and 1 day before a goal or milestone deadline.
+- **💼 Work day** — tap "I'm at work" and "I'm leaving" on the Today screen: see when you can leave, live worked time, and overtime or shortfall. "Step away" / "I'm back" pauses the day and shows how long you were away. Built-in schedule: Mon–Thu 8 h 15 min, Fri 7 h of work plus a 45-minute lunch (9:00 → 18:00, Friday 9:00 → 16:45); times can be corrected.
+- **🌤 Weather** — current conditions and a 5-day forecast with your city's name (Los Angeles in English / Minsk in Russian if location is off), cached so it still shows offline.
 - **📝 Quick notes** — a note button on every screen that saves as you type. Notes can be linked to an event, habit or goal, and searched.
 - **🌍 English & Russian** — switch any time with the EN/RU button; correct Russian plurals ("1 день · 2 дня · 5 дней").
 - **🌙 Light & dark** — a soft "Warm Cream" look that follows your phone's theme.
@@ -110,13 +112,13 @@ lib/
     notes/       notes, quick-note sheet
       data/ domain/ presentation/   (per feature)
   l10n/          app_en.arb, app_ru.arb
-test/unit/       200 tests for logic and repositories
+test/unit/       336 tests for logic, repositories and migrations
 prototype/       the original HTML/JS design prototype
 ```
 
 ## Roadmap
 
-- Event and habit reminders (notifications)
+- Event and habit reminders (deadline reminders for goals are done)
 - Delete or edit a single occurrence of a repeating event
 - Home-screen widgets
 - Optional cloud sync between devices

@@ -10,6 +10,46 @@ class AppLocalizationsRu extends AppLocalizations {
   AppLocalizationsRu([String locale = 'ru']) : super(locale);
 
   @override
+  String get goalsComplete => 'Выполнено';
+
+  @override
+  String get workStepAway => 'Отошёл';
+
+  @override
+  String get workBack => 'Вернулся';
+
+  @override
+  String workAwaySince(String time) {
+    return 'Отошёл в $time';
+  }
+
+  @override
+  String workAwayFor(String duration) {
+    return 'Нет на месте $duration';
+  }
+
+  @override
+  String workAwayTotal(String duration) {
+    return 'Отходил всего: $duration';
+  }
+
+  @override
+  String get workBreaksTitle => 'Перерывы';
+
+  @override
+  String get workBreaksEmpty => 'Перерывов сегодня нет';
+
+  @override
+  String workBreakItem(String from, String to, String duration) {
+    return '$from–$to · нет на месте $duration';
+  }
+
+  @override
+  String workBreakOpen(String from) {
+    return '$from – …';
+  }
+
+  @override
   String durationHM(int h, int m) {
     return '$h ч $m мин';
   }

@@ -20,6 +20,7 @@ import '../features/notes/domain/notes_repository.dart';
 import '../features/weather/data/open_meteo_weather_repository.dart';
 import '../features/weather/domain/weather_repository.dart';
 import '../features/work/data/drift_work_repository.dart';
+import '../features/work/domain/work_break.dart';
 import '../features/work/domain/work_day.dart';
 import '../features/work/domain/work_repository.dart';
 import '../l10n/app_localizations.dart';
@@ -95,6 +96,11 @@ final goalLogsProvider = StreamProvider<List<GoalLog>>(
 /// Live work-time record for one 'YYYY-MM-DD' day (null when there is none).
 final workDayProvider = StreamProvider.family<WorkDay?, String>(
   (ref, dateKey) => ref.watch(workRepositoryProvider).watchDay(dateKey),
+);
+
+/// Live work breaks ("stepped away") of one 'YYYY-MM-DD' day, oldest first.
+final workBreaksProvider = StreamProvider.family<List<WorkBreak>, String>(
+  (ref, dateKey) => ref.watch(workRepositoryProvider).watchBreaks(dateKey),
 );
 
 /// Live (non-deleted) notes.

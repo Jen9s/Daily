@@ -139,6 +139,19 @@ class WorkDays extends Table with SyncColumns {
   DateTimeColumn get leftAt => dateTime().nullable()();
 }
 
+@DataClassName('WorkBreakRow')
+class WorkBreaks extends Table with SyncColumns {
+  @override
+  String get tableName => 'work_breaks';
+
+  /// 'YYYY-MM-DD' (local calendar day of the break).
+  TextColumn get dateKey => text()();
+  /// UTC instant the user stepped away.
+  DateTimeColumn get startAt => dateTime()();
+  /// UTC instant the user came back; null while the break is open.
+  DateTimeColumn get endAt => dateTime().nullable()();
+}
+
 /// Stored values of Notes.linkedType.
 abstract final class NoteLinkTypes {
   static const String event = 'event';
@@ -157,6 +170,7 @@ abstract final class NoteLinkTypes {
     WeatherCache,
     GoalLogs,
     WorkDays,
+    WorkBreaks,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -167,8 +181,9 @@ class AppDatabase extends _$AppDatabase {
 
   /// v1: events, habits, habit_logs, goals, milestones, notes, weather_cache.
   /// v2: + goal_logs, work_days, weather_cache.city_name.
+  /// v3: + work_breaks.
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -178,6 +193,9 @@ class AppDatabase extends _$AppDatabase {
         await m.createTable(goalLogs);
         await m.createTable(workDays);
         await m.addColumn(weatherCache, weatherCache.cityName);
+      }
+      if (from < 3) {
+        await m.createTable(workBreaks);
       }
     },
   );

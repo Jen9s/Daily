@@ -98,6 +98,66 @@ abstract class AppLocalizations {
     Locale('ru'),
   ];
 
+  /// No description provided for @goalsComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get goalsComplete;
+
+  /// No description provided for @workStepAway.
+  ///
+  /// In en, this message translates to:
+  /// **'Step away'**
+  String get workStepAway;
+
+  /// No description provided for @workBack.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'m back'**
+  String get workBack;
+
+  /// No description provided for @workAwaySince.
+  ///
+  /// In en, this message translates to:
+  /// **'Away since {time}'**
+  String workAwaySince(String time);
+
+  /// No description provided for @workAwayFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Away {duration}'**
+  String workAwayFor(String duration);
+
+  /// No description provided for @workAwayTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Away in total: {duration}'**
+  String workAwayTotal(String duration);
+
+  /// No description provided for @workBreaksTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Breaks'**
+  String get workBreaksTitle;
+
+  /// No description provided for @workBreaksEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No breaks today'**
+  String get workBreaksEmpty;
+
+  /// No description provided for @workBreakItem.
+  ///
+  /// In en, this message translates to:
+  /// **'{from}–{to} · away {duration}'**
+  String workBreakItem(String from, String to, String duration);
+
+  /// No description provided for @workBreakOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'{from} – …'**
+  String workBreakOpen(String from);
+
   /// No description provided for @durationHM.
   ///
   /// In en, this message translates to:

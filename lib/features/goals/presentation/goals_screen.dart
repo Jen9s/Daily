@@ -12,10 +12,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../habits/domain/habit.dart';
 import '../../habits/presentation/habit_icon.dart';
 import '../domain/goal.dart';
-import '../domain/goal_log.dart';
 import '../domain/goal_logic.dart';
-import 'check_circle_button.dart';
-import 'goal_checkins.dart';
 import 'goal_form.dart';
 
 /// Goals tab: big and small goal sections, each goal with progress and milestones.
@@ -53,8 +50,6 @@ class _GoalsScreenState extends ConsumerState<GoalsScreen> {
     final milestones = ref.watch(milestonesProvider).value ?? const <Milestone>[];
     final habits = ref.watch(habitsProvider).value ?? const <Habit>[];
     final logs = ref.watch(habitLogsProvider).value ?? const <HabitLog>[];
-    final checkins = ref.watch(goalLogsProvider).value ?? const <GoalLog>[];
-    final todayKey = ref.watch(todayKeyProvider);
     final locale = Localizations.localeOf(context).toString();
 
     // Forget drafts of goals that were deleted.
@@ -77,7 +72,7 @@ class _GoalsScreenState extends ConsumerState<GoalsScreen> {
           EmptyHint(l.goalsNoSection)
         else
           for (final goal in list)
-            _goalCard(goal, milestones, habits, logs, checkins, todayKey, locale),
+            _goalCard(goal, milestones, habits, logs, locale),
       ];
     }
 
@@ -103,15 +98,11 @@ class _GoalsScreenState extends ConsumerState<GoalsScreen> {
     List<Milestone> allMilestones,
     List<Habit> habits,
     List<HabitLog> logs,
-    List<GoalLog> checkins,
-    String todayKey,
     String locale,
   ) {
     final l = AppLocalizations.of(context);
     final palette = context.palette;
     final textTheme = Theme.of(context).textTheme;
-    final doneToday = isGoalDoneOn(goal.id, todayKey, checkins);
-    final checkinCount = goalCheckinDays(goal.id, checkins);
 
     final ms = allMilestones.where((m) => m.goalId == goal.id).toList()
       ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
@@ -201,29 +192,6 @@ class _GoalsScreenState extends ConsumerState<GoalsScreen> {
               ],
             ),
           ],
-          const SizedBox(height: 10),
-          Row(
-            children: [
-              CheckCircleButton(
-                done: doneToday,
-                tooltip: l.goalsDoneToday,
-                onTap: () => ref.read(goalsRepositoryProvider).toggleGoalLog(goal.id, todayKey),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(l.goalsDoneToday, style: textTheme.titleSmall),
-                    Text(
-                      l.goalsCheckins(checkinCount),
-                      style: TextStyle(color: palette.muted, fontSize: 13, fontWeight: FontWeight.w600),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
           if (showMilestones) ...[
             const Divider(height: 26),
             _milestonesBlock(goal, ms),

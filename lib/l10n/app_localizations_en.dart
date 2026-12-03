@@ -10,6 +10,46 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get goalsComplete => 'Done';
+
+  @override
+  String get workStepAway => 'Step away';
+
+  @override
+  String get workBack => 'I\'m back';
+
+  @override
+  String workAwaySince(String time) {
+    return 'Away since $time';
+  }
+
+  @override
+  String workAwayFor(String duration) {
+    return 'Away $duration';
+  }
+
+  @override
+  String workAwayTotal(String duration) {
+    return 'Away in total: $duration';
+  }
+
+  @override
+  String get workBreaksTitle => 'Breaks';
+
+  @override
+  String get workBreaksEmpty => 'No breaks today';
+
+  @override
+  String workBreakItem(String from, String to, String duration) {
+    return '$from–$to · away $duration';
+  }
+
+  @override
+  String workBreakOpen(String from) {
+    return '$from – …';
+  }
+
+  @override
   String durationHM(int h, int m) {
     return '$h h $m min';
   }
