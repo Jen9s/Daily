@@ -103,7 +103,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get workLogAnyway => 'Всё равно отметить';
 
   @override
-  String get workLunchNote => 'С учётом обеда 45 мин';
+  String get workLunchNote => 'Первые 45 мин отлучек — это обед';
 
   @override
   String workOvertime(String duration) {

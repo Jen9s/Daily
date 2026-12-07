@@ -21,7 +21,7 @@
   "workLeaveAt": "Уход в {time}",
   "workLeftAt": "Ушёл в {time}",
   "workLogAnyway": "Всё равно отметить",
-  "workLunchNote": "С учётом обеда 45 мин",
+  "workLunchNote": "Первые 45 мин отлучек — это обед",
   "workOvertime": "+{duration} переработка",
   "workResetConfirm": "Очистить время работы за этот день?",
   "workResetDay": "Сбросить день",

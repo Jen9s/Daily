@@ -227,7 +227,7 @@ abstract class AppLocalizations {
   /// No description provided for @workLunchNote.
   ///
   /// In en, this message translates to:
-  /// **'Includes a 45-min lunch break'**
+  /// **'The first 45 min away count as lunch'**
   String get workLunchNote;
 
   /// No description provided for @workOvertime.

@@ -4,8 +4,11 @@
 /// A 45-minute lunch is unpaid, so the time at work (presence) is the required
 /// net work plus lunch: Mon-Thu 9h00m, Fri 7h45m. Weekdays are 1 = Monday ... 7 = Sunday.
 ///
-/// Breaks ("stepped away") are unpaid too: they come on top of lunch when
-/// computing the leave time and are deducted from worked time.
+/// Breaks ("stepped away") include the lunch: on workdays the first 45 minutes
+/// away ARE the lunch and change nothing; only away time beyond 45 minutes
+/// moves the leave time and is deducted from worked time. With no breaks
+/// logged, the 45-minute lunch is still assumed. Weekends have no lunch, so
+/// all away time counts.
 library;
 
 import 'work_break.dart';
@@ -40,17 +43,27 @@ DateTime? expectedLeave(DateTime arrivedLocal) {
   return arrivedLocal.add(requiredPresence(arrivedLocal.weekday));
 }
 
-/// Local time to leave if arriving at [arrivedLocal], with [away] of breaks
-/// added on top of the lunch-inclusive presence. Null on weekends.
+/// Away time that is NOT covered by the lunch on [weekday]: on workdays
+/// max(0, away − 45 min); on weekends all of it. Never negative.
+Duration awayBeyondLunch(Duration away, int weekday) {
+  final a = away < Duration.zero ? Duration.zero : away;
+  if (!isWorkday(weekday)) return a;
+  final extra = a - lunchBreak;
+  return extra < Duration.zero ? Duration.zero : extra;
+}
+
+/// Local time to leave if arriving at [arrivedLocal] with [away] of breaks.
+/// The first 45 minutes away are the lunch (already in the presence), so only
+/// the rest moves the leave time. Null on weekends.
 DateTime? expectedLeaveWithBreaks(DateTime arrivedLocal, Duration away) {
   final base = expectedLeave(arrivedLocal);
   if (base == null) return null;
-  return base.add(away < Duration.zero ? Duration.zero : away);
+  return base.add(awayBeyondLunch(away, arrivedLocal.weekday));
 }
 
 /// Net worked time between [arrived] and [left] on [weekday].
-/// Workdays: presence minus lunch minus [away] (never below zero).
-/// Weekends: presence minus [away] (never below zero).
+/// Workdays: presence minus max(lunch, [away]) — away time includes the lunch.
+/// Weekends: presence minus [away]. Never below zero.
 Duration netWorked(
   DateTime arrived,
   DateTime left,
@@ -59,8 +72,9 @@ Duration netWorked(
 }) {
   var presence = left.difference(arrived);
   if (presence < Duration.zero) presence = Duration.zero;
-  final awayTime = away < Duration.zero ? Duration.zero : away; // negative away never adds work
-  var net = isWorkday(weekday) ? presence - lunchBreak - awayTime : presence - awayTime;
+  // Workdays always lose at least the lunch; away time covers the lunch first.
+  final deducted = isWorkday(weekday) ? lunchBreak + awayBeyondLunch(away, weekday) : awayBeyondLunch(away, weekday);
+  var net = presence - deducted;
   if (net < Duration.zero) net = Duration.zero;
   return net;
 }

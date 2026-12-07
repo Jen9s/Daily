@@ -101,7 +101,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get workLogAnyway => 'Log anyway';
 
   @override
-  String get workLunchNote => 'Includes a 45-min lunch break';
+  String get workLunchNote => 'The first 45 min away count as lunch';
 
   @override
   String workOvertime(String duration) {

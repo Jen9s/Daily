@@ -107,7 +107,7 @@
     }
   },
   "workLogAnyway": "Log anyway",
-  "workLunchNote": "Includes a 45-min lunch break",
+  "workLunchNote": "The first 45 min away count as lunch",
   "workOvertime": "+{duration} overtime",
   "@workOvertime": {
     "placeholders": {
