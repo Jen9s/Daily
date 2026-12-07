@@ -1,7 +1,7 @@
-name: daily
-description: "Daily — calendar, habits, goals, weather and quick notes."
+﻿name: daily
+description: "Daily вЂ” calendar, habits, goals, weather and quick notes."
 publish_to: 'none'
-version: 0.2.0+2
+version: 0.2.1+3
 
 environment:
   sdk: ^3.14.0
